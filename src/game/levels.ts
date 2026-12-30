@@ -1,6 +1,6 @@
 import type { MovementSpec } from '../sim/movement';
 import { Rng } from '../sim/rng';
-import type { Truth, WatchCondition } from '../sim/watch';
+import type { Truth, Watch, WatchCondition } from '../sim/watch';
 
 export type Difficulty = 'beginner' | 'enthusiast';
 export type LevelId = 'levers' | 'read' | 'rate' | 'beat' | 'bench';
@@ -71,4 +71,19 @@ export function judge(t: Pick<Truth, 'rate' | 'beatErrorMs'>, difficulty: Diffic
   const rate = Math.abs(Math.round(t.rate)) <= g.rate;
   const beatError = Math.round(t.beatErrorMs * 10) / 10 <= g.beatErrorMs;
   return { rate, beatError, pass: rate && beatError };
+}
+
+/** Seconds the readings must stay within the targets before the watch is checked. */
+export const STEADY_SECONDS = 3;
+export type Outcome = 'pass' | 'magnetised' | 'lowWind' | 'position';
+/**
+ * Called once the display has been steady within the targets. Says whether that will last when
+ * the watch is wound, dial up and free of magnetism, and if not, what the player overlooked.
+ */
+export function outcome(w: Watch, difficulty: Difficulty): Outcome {
+  if (w.magnetised) return 'magnetised';
+  if (judge(w.truth({ wind: 1, position: 'dialUp' }), difficulty).pass) return 'pass';
+  if (w.wind < 0.6) return 'lowWind';
+  // Fully wound, dial up: what the display shows is what counts, noise included
+  return w.position === 'dialUp' ? 'pass' : 'position';
 }

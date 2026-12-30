@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FAULTS, LOW_AMPLITUDE, TARGETS, faultyWatch, following, judge, levelWatch, resumeAt } from '../src/game/levels';
-import { languages } from '../src/i18n';
+import { FAULTS, LOW_AMPLITUDE, TARGETS, faultyWatch, following, judge, levelWatch, outcome, resumeAt } from '../src/game/levels';
+import { languages, pickLanguage } from '../src/i18n';
 import { en } from '../src/i18n/en';
 import { movements } from '../src/movements';
 import { Watch } from '../src/sim/watch';
@@ -76,4 +76,23 @@ it('leads from the tutorial through both tasks to the bench', () => {
   expect(resumeAt('beginner', () => true)).toBe('bench');
   expect(['levers', 'rate', 'beat', 'bench'].map((l) => following(l as 'rate', 'beginner', none))).toEqual(['rate', 'beat', 'bench', 'bench']);
   expect(following('read', 'beginner', (l) => l === 'levers')).toBe('rate');
+});
+
+describe('automatic check', () => {
+  const at = (c: object) => outcome(new Watch(spec, c, 1), 'enthusiast');
+  it('passes a watch that will stay good', () => expect(at({ rate: 3 })).toBe('pass'));
+  it('names what the player overlooked', () => {
+    // Each of these shows a rate within 5 s/d on the display
+    expect(at({ rate: -88, magnetised: true })).toBe('magnetised');
+    expect(at({ rate: 7, wind: 0.15 })).toBe('lowWind');
+    expect(at({ rate: -8, position: '6up' })).toBe('position');
+  });
+});
+
+it('follows the browser language until the player picks one', () => {
+  expect(pickLanguage(null, 'fi-FI')).toBe('fi');
+  expect(pickLanguage(null, 'fi')).toBe('fi');
+  expect(pickLanguage(null, 'sv-FI')).toBe('en');
+  expect(pickLanguage('en', 'fi-FI')).toBe('en');
+  expect(pickLanguage('xx', 'en-GB')).toBe('en');
 });

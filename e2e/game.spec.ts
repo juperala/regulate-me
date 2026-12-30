@@ -78,23 +78,23 @@ test('task 1, then task 2, with the buttons', async ({ page }) => {
     let r = await reading(page);
     await clicks(r.rate > 0 ? '#cw' : '#ccw', Math.round(Math.abs(r.rate) / 17.7));
     r = await settle(page);
-    await page.click('#step');
-    await clicks(r.rate > 0 ? '#cw' : '#ccw', Math.round(Math.abs(r.rate) / 1.77));
-    await settle(page);
-    await expect(page.locator('#goal-rate')).toHaveClass('met');
-    await page.click('#check');
-    await expect(page.locator('#task')).toContainText('Well regulated');
+    if (Math.abs(r.rate) > 10) { // otherwise it is about to complete by itself
+      await page.click('#step');
+      await clicks(r.rate > 0 ? '#cw' : '#ccw', Math.round(Math.abs(r.rate) / 1.77));
+    }
+    await expect(page.locator('#result h2')).toHaveText('Completed', { timeout: 20_000 });
+    await expect(page.locator('#levers')).toBeHidden();
   };
   await skipTutorial(page);
   await expect(page.locator('#task')).toContainText('Task 1 of 2');
-  await page.click('#check');
-  await expect(page.locator('#task')).toContainText('Not there yet');
+  await page.waitForTimeout(4000); // an untouched watch must not complete by itself
+  await expect(page.locator('#result')).toBeHidden();
   await correctRate();
   await page.click('#next-level');
 
   await expect(page.locator('#task')).toContainText('Task 2 of 2');
   const before = await reading(page);
-  await page.click('#step'); // coarse
+  if ((await page.locator('#step').textContent())?.startsWith('Fine')) await page.click('#step');
   const n = Math.round(before.beat / 0.39);
   await clicks('#cw', n);
   let after = await settle(page);
@@ -120,4 +120,15 @@ test('dragging the regulator tip changes the rate; Finnish works', async ({ page
   await page.selectOption('#language', 'fi');
   await expect(page.locator('.tag')).toHaveText('Opi säätämään kelloa');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
+});
+
+test.describe('in a Finnish browser', () => {
+  test.use({ locale: 'fi-FI' });
+  test('the game opens in Finnish, and a choice of English is remembered', async ({ page }) => {
+    await page.click('#menu');
+    await expect(page.locator('.tag')).toHaveText('Opi säätämään kelloa');
+    await page.selectOption('#language', 'en');
+    await page.reload();
+    await expect(page.locator('.tag')).toHaveText('Learn to regulate a watch');
+  });
 });

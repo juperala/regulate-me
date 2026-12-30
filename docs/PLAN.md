@@ -46,7 +46,7 @@ Lessons, goals, feedback, saved progress and deployment.
 ETA 2824-2 as the test of the movement data format, then levels 4-6 and the other movements.
 
 ## Levels
-The released flow is: lever tutorial (beginners), task 1 correct the rate, task 2 correct beat error, then the free bench. There is no level menu in the game. Reading the timegrapher (level 1 below) is optional practice on the start screen.
+The released flow is: lever tutorial (beginners), task 1 correct the rate, task 2 correct beat error, then the free bench. There is no level menu in the game. A task completes by itself when the readings stay within the targets for three seconds. Reading the timegrapher (level 1 below) is optional practice on the start screen.
 
 Beginners start with an interactive tutorial on the balance, regulator and stud support. Beginner watches start near the target (14-24 s/d, about 1 ms); enthusiast watches start at 20-40 s/d and about 1.5 ms.
 
