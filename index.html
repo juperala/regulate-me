@@ -8,10 +8,6 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%23c9a35a' stroke-width='4'/><path d='M3 16h26' stroke='%23c9a35a' stroke-width='3'/></svg>">
 </head>
 <body class="home">
-<header>
-  <button id="menu" data-label="home.menu"><span aria-hidden="true">‹</span> Regulate Me!</button>
-  <nav id="levels"></nav>
-</header>
 <main>
   <section id="home">
     <select id="language" data-label="language"></select>
@@ -24,6 +20,7 @@
     </fieldset>
     <fieldset id="movements"><legend data-t="home.movement"></legend><div id="catalog"></div></fieldset>
     <button id="start"></button>
+    <div id="practice"></div>
     <p class="note" data-t="note"></p>
   </section>
   <section id="stage">
@@ -31,6 +28,7 @@
     <p id="nogl" data-t="noWebgl" hidden></p>
     <b id="tag-regulator" class="tag3d" data-t="lever.regulator"></b><b id="tag-stud" class="tag3d" data-t="lever.stud"></b>
     <div class="views">
+      <button id="menu" data-label="home.menu"><span aria-hidden="true">‹</span> <span class="brand">Regulate Me!</span></button>
       <button id="shot"></button>
       <button id="rotor" data-t="rotor" aria-pressed="true"></button>
       <button id="slow" data-t="slow" aria-pressed="false"></button>

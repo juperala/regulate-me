@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAULTS, LOW_AMPLITUDE, TARGETS, faultyWatch, judge, levelWatch } from '../src/game/levels';
+import { FAULTS, LOW_AMPLITUDE, TARGETS, faultyWatch, following, judge, levelWatch, resumeAt } from '../src/game/levels';
 import { languages } from '../src/i18n';
 import { en } from '../src/i18n/en';
 import { movements } from '../src/movements';
@@ -67,4 +67,13 @@ it('every language uses the same placeholders as English', () => {
     } else for (const k in a as object) walk((a as never)[k], (b as never)[k], `${path}.${k}`);
   };
   for (const [k, l] of Object.entries(languages)) walk(en, l.messages, k);
+});
+
+it('leads from the tutorial through both tasks to the bench', () => {
+  const none = () => false;
+  expect(resumeAt('beginner', none)).toBe('levers');
+  expect(resumeAt('enthusiast', none)).toBe('rate');
+  expect(resumeAt('beginner', () => true)).toBe('bench');
+  expect(['levers', 'rate', 'beat', 'bench'].map((l) => following(l as 'rate', 'beginner', none))).toEqual(['rate', 'beat', 'bench', 'bench']);
+  expect(following('read', 'beginner', (l) => l === 'levers')).toBe('rate');
 });

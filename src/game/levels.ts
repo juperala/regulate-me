@@ -6,6 +6,21 @@ export type Difficulty = 'beginner' | 'enthusiast';
 export type LevelId = 'levers' | 'read' | 'rate' | 'beat' | 'bench';
 export const LEVELS: readonly LevelId[] = ['levers', 'read', 'rate', 'beat', 'bench'];
 
+/** The game in order. Enthusiasts skip the lever tutorial. The bench has no end, so it comes last. */
+export const TASKS = ['rate', 'beat'] as const;
+const flow = (d: Difficulty): LevelId[] => [...(d === 'beginner' ? ['levers' as const] : []), ...TASKS, 'bench'];
+/** Extras on the start screen, outside the main flow. */
+export const PRACTICE: readonly LevelId[] = ['levers', 'read', 'bench'];
+
+/** Where to go on: the first part not yet passed. */
+export const resumeAt = (d: Difficulty, passed: (l: LevelId) => boolean): LevelId => flow(d).find((l) => !passed(l)) ?? 'bench';
+/** What follows a finished part. Practice leads back into the main flow. */
+export function following(l: LevelId, d: Difficulty, passed: (l: LevelId) => boolean): LevelId {
+  if (l === 'levers') return 'rate';
+  const f = flow(d), i = f.indexOf(l);
+  return i < 0 ? resumeAt(d, passed) : f[i + 1] ?? 'bench';
+}
+
 /** Gameplay estimates, not factory limits. Change them here. */
 export const TARGETS: Record<Difficulty, { rate: number; beatErrorMs: number }> = {
   beginner: { rate: 10, beatErrorMs: 0.6 },

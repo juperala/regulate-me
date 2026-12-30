@@ -2,7 +2,7 @@ import '@fontsource/saira-semi-condensed/400.css';
 import '@fontsource/saira-semi-condensed/600.css';
 import './style.css';
 import { Ticker } from './audio/ticker';
-import { FAULTS, LEVELS, LOW_AMPLITUDE, READ_ROUNDS, TARGETS, faultyWatch, judge, levelWatch, type Difficulty, type Fault, type LevelId, type Setup, type Verdict } from './game/levels';
+import { FAULTS, LEVELS, LOW_AMPLITUDE, PRACTICE, READ_ROUNDS, TARGETS, TASKS, faultyWatch, following, judge, levelWatch, resumeAt, type Difficulty, type Fault, type LevelId, type Setup, type Verdict } from './game/levels';
 import { fill, languages } from './i18n';
 import type { Messages } from './i18n/en';
 import { catalog, defaultMovement, movements } from './movements';
@@ -76,17 +76,19 @@ function route() {
   document.body.classList.toggle('home', home);
   shot = home ? 'home' : 'close';
   view?.setShot(shot);
-  start(home ? saved.level : nextUp());
+  start(saved.level);
   scrollTo(0, 0);
 }
-/** The first level not yet passed at the chosen difficulty. */
-const nextUp = () => LEVELS.find((l) => !(l === 'levers' && saved.difficulty === 'enthusiast') && !saved.passed.includes(passKey(l))) ?? 'bench';
 const passKey = (l: LevelId) => `${saved.difficulty}:${l}`;
+const isPassed = (l: LevelId) => saved.passed.includes(passKey(l));
+const next = () => following(saved.level, saved.difficulty, isPassed);
+/** Leaves the start screen for a level. */
+function play(l: LevelId) { saved.level = l; save(); location.hash = 'play'; }
 function markPassed() { if (!saved.passed.includes(passKey(saved.level))) saved.passed.push(passKey(saved.level)); save(); }
 
 const tutorialLever = (): Lever | null => ([null, 'regulator', 'stud', null] as const)[tutorial.step] ?? null;
 function tutorialStep(to: number) {
-  if (to >= t().tutorial.steps.length) { markPassed(); start(nextUp()); return; }
+  if (to >= t().tutorial.steps.length) { markPassed(); start(next()); return; }
   tutorial = { step: to, tried: false };
   lever = tutorialLever() ?? lever;
   placeWatch(); paint(); // each step starts from a healthy watch
@@ -157,7 +159,7 @@ function taskHtml(): string {
     const f = read.faults[read.round]!;
     if (read.finished) {
       const ok = read.score >= READ_ROUNDS - 1;
-      return `<h2>${fill(m.score, { n: read.score, m: READ_ROUNDS })}</h2><p>${ok ? m.readPass : m.readFail}</p><div class="row">${ok ? button('next-level', m.nextLevel, 'main') : ''}${button('again', m.again, ok ? '' : 'main')}</div>`;
+      return `<h2>${fill(m.score, { n: read.score, m: READ_ROUNDS })}</h2><p>${ok ? m.readPass : m.readFail}</p><div class="row">${ok ? button('next-level', fill(m.nextLevel, { l: m.levels[next()] }), 'main') : ''}${button('again', m.again, ok ? '' : 'main')}</div>`;
     }
     const right = read.answer === f;
     return `<h2>${m.question}</h2><p>${m.brief.read}</p><p class="small">${fill(m.watchOf, { n: read.round + 1, m: READ_ROUNDS })}</p>
@@ -166,7 +168,8 @@ function taskHtml(): string {
   }
   const g = TARGETS[saved.difficulty], hard = saved.difficulty === 'enthusiast';
   const extras = hard;
-  return `<h2>${m.levels[l]}</h2><p>${m.brief[l]}</p>${hard && l !== 'bench' ? `<p>${m.briefEnthusiast}</p>` : ''}
+  const n = (TASKS as readonly LevelId[]).indexOf(l) + 1;
+  return `${n ? `<p class="small">${fill(m.taskOf, { n, m: TASKS.length })}</p>` : ''}<h2>${m.levels[l]}</h2><p>${m.brief[l]}</p>${hard && l !== 'bench' ? `<p>${m.briefEnthusiast}</p>` : ''}
     ${extras ? `<div class="row">${button('wind', m.wind)}${l === 'bench' ? `${button('demag', m.demag)}<select id="position" aria-label="${m.position}">${spec.positions.map((p) => `<option value="${p}" ${p === watch.position ? 'selected' : ''}>${m.positions[p]}</option>`).join('')}</select>` : ''}</div>` : ''}
     <ul class="goals ${hard ? '' : 'live'}"><li id="goal-rate">${fill(m.goalRate, { n: g.rate })}</li><li id="goal-beat">${fill(m.goalBeat, { n: num(g.beatErrorMs, 1) })}</li></ul>
     ${extras ? `<p class="small">${m.judgedAt}</p>` : ''}${resultHtml()}
@@ -180,7 +183,7 @@ function resultHtml(): string {
     result.magnetised && m.failWhy.magnetised, result.lowWind ? m.failWhy.lowWind : !v.rate && m.failWhy.rate, !v.beatError && m.failWhy.beatError,
   ].filter(Boolean).join(' ');
   return `<div class="say" role="status"><p><b>${v.pass ? m.pass : m.fail}</b> ${fill(m.result, { rate: signedLocal(truth.rate), beat: num(truth.beatErrorMs, 1) })}</p><p>${why}</p></div>
-    ${v.pass ? `<div class="row">${l !== 'bench' ? button('next-level', m.nextLevel, 'main') : ''}${button('again', m.again, l === 'bench' ? 'main' : '')}</div>` : ''}`;
+    ${v.pass ? `<div class="row">${l !== 'bench' ? button('next-level', fill(m.nextLevel, { l: m.levels[next()] }), 'main') : ''}${button('again', m.again, l === 'bench' ? 'main' : '')}</div>` : ''}`;
 }
 function look(path: string): string {
   return path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], t()) as string;
@@ -191,12 +194,7 @@ function paint() {
   document.title = m.title;
   document.querySelectorAll<HTMLElement>('[data-t]').forEach((e) => { e.textContent = look(e.dataset.t!); });
   document.querySelectorAll<HTMLElement>('[data-label]').forEach((e) => { e.setAttribute('aria-label', look(e.dataset.label!)); });
-  $('levels').innerHTML = LEVELS.map((l) => {
-    const ok = saved.passed.includes(passKey(l));
-    return `<button id="level-${l}" class="${ok ? 'ok' : ''}" aria-current="${l === saved.level}"${ok ? ` aria-label="${m.levels[l]}, ${m.done}"` : ''}>${m.levels[l]}</button>`;
-  }).join('');
-  const nav = $('levels'), tab = $(`level-${saved.level}`);
-  nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - 20;
+  $('practice').innerHTML = `<b>${m.home.practice}</b>${PRACTICE.map((l) => button(`practice-${l}`, m.levels[l])).join('')}`;
   document.body.classList.toggle('easy', saved.difficulty === 'beginner');
   $<HTMLInputElement>(`who-${saved.difficulty}`).checked = true;
   const soon = catalog.filter((g) => !g.movements.some((x) => movements[x.id ?? '']));
@@ -204,7 +202,7 @@ function paint() {
     `<label><input type="radio" name="movement" id="movement-${x.id}" value="${x.id}" ${x.id === saved.movement ? 'checked' : ''}><span><b>${x.name}</b><small>${g.maker}</small></span></label>`)).join('')
     + `<div class="soon"><p>${m.home.soon}</p>${soon.map((g) => `<div role="group" aria-label="${g.maker}"><b>${g.maker}</b>${g.movements.map((x) => `<label><input type="radio" name="movement" disabled><span>${x.name}</span></label>`).join('')}</div>`).join('')}</div>`;
   const begun = saved.passed.some((k) => k.startsWith(`${saved.difficulty}:`));
-  $('start').textContent = begun ? fill(m.home.resume, { l: m.levels[nextUp()] }) : m.home.start;
+  $('start').textContent = begun ? fill(m.home.resume, { l: m.levels[resumeAt(saved.difficulty, isPassed)] }) : m.home.start;
   $('step').textContent = fine ? m.fine : m.coarse;
   $('shot').textContent = shot === 'close' ? m.shot.whole : m.shot.close;
   $('hold').textContent = hold ? m.device.run : m.device.hold;
@@ -236,7 +234,7 @@ document.addEventListener('click', (e) => {
   if (!id) return;
   const step = fine ? 0.1 : 1;
   const actions: Record<string, () => void> = {
-    start: () => { location.hash = 'play'; }, menu: () => { location.hash = ''; },
+    start: () => play(resumeAt(saved.difficulty, isPassed)), menu: () => { location.hash = ''; },
     'tutorial-next': () => tutorialStep(tutorial.step + 1), 'tutorial-back': () => tutorialStep(tutorial.step - 1),
     'pick-regulator': () => pick('regulator'), 'pick-stud': () => pick('stud'),
     ccw: () => turn(lever, step), cw: () => turn(lever, -step),
@@ -250,9 +248,9 @@ document.addEventListener('click', (e) => {
     hold: () => { hold = !hold; if (!hold) graph.clear(); $('hold').textContent = hold ? t().device.run : t().device.hold; },
     wind: () => { watch.windFully(); graph.restart(); }, demag: () => { watch.demagnetise(); graph.restart(); },
     hint: () => { hint = giveHint(); paint(); }, check: handOver, next: nextRound,
-    again: () => start(saved.level), 'next-level': () => start(LEVELS[LEVELS.indexOf(saved.level) + 1]!),
+    again: () => start(saved.level), 'next-level': () => { start(next()); scrollTo(0, 0); },
   };
-  if (id.startsWith('level-')) start(id.slice(6) as LevelId);
+  if (id.startsWith('practice-')) play(id.slice(9) as LevelId);
   else if (id.startsWith('fault-')) answer(id.slice(6) as Fault);
   else actions[id]?.();
 });

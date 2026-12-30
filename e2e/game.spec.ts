@@ -27,12 +27,12 @@ test('start screen: choices shape the game', async ({ page }) => {
   await expect(page.locator('#catalog input:disabled')).toHaveCount(11);
   await page.check('#who-enthusiast');
   await page.click('#start');
-  await page.click('#level-rate');
+  await expect(page.locator('#task')).toContainText('Task 1 of 2');
   await expect(page.locator('#task')).toContainText('±5 s/d');
   await expect(page.locator('#hint')).toHaveCount(0);
   await expect(page.locator('#cw span')).toHaveText('−');
   await page.reload();
-  await expect(page.locator('#levels')).toBeVisible();
+  await expect(page.locator('#task')).toContainText('Task 1 of 2'); await expect(page.locator('#menu')).toBeVisible();
   await page.click('#menu');
   await expect(page.locator('#who-enthusiast')).toBeChecked();
 });
@@ -49,13 +49,14 @@ test('beginners start with the lever tutorial', async ({ page }) => {
   await expect(page.locator('#task .met')).toBeVisible();
   expect((await settle(page)).beat).toBeGreaterThan(0.9);
   await page.click('#tutorial-next'); await page.click('#tutorial-next');
-  await expect(page.locator('#level-read')).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('#task')).toContainText('Task 1 of 2');
   await page.click('#menu');
-  await expect(page.locator('#start')).toHaveText('Continue: Read the timegrapher');
+  await expect(page.locator('#start')).toHaveText('Continue: Correct the rate');
 });
 
-test('level 1: read five watches', async ({ page }) => {
-  await page.click('#level-read');
+test('practice: read five watches', async ({ page }) => {
+  await page.click('#menu');
+  await page.click('#practice-read');
   for (let i = 0; i < 5; i++) {
     const r = await reading(page);
     const fault = r.beat > 0.8 ? 'beatError' : r.amplitude < 220 ? 'lowAmplitude' : r.rate > 14 ? 'fast' : r.rate < -14 ? 'slow' : 'healthy';
@@ -65,34 +66,47 @@ test('level 1: read five watches', async ({ page }) => {
   }
   await expect(page.locator('#task h2')).toHaveText('5 of 5 correct');
   await page.click('#next-level');
-  await expect(page.locator('#level-read')).toHaveClass('ok');
+  await expect(page.locator('#task')).toContainText('Step 1 of 4'); // back into the main flow
 });
 
-test('level 3: beat error, then rate, with the buttons', async ({ page }) => {
-  await page.click('#level-beat');
-  let r = await reading(page);
+const skipTutorial = async (p: Page) => { for (let i = 0; i < 4; i++) await p.click('#tutorial-next'); };
+
+test('task 1, then task 2, with the buttons', async ({ page }) => {
   const clicks = async (id: string, n: number) => { for (let i = 0; i < n; i++) await page.click(id); };
-  const n = Math.round(r.beat / 0.39);
-  await clicks('#cw', n);
-  let after = await settle(page);
-  if (after.beat > r.beat) { await clicks('#ccw', 2 * n); after = await settle(page); }
-  expect(after.beat).toBeLessThanOrEqual(0.6);
+  const correctRate = async () => {
+    // Starts on coarse steps, ends on fine
+    let r = await reading(page);
+    await clicks(r.rate > 0 ? '#cw' : '#ccw', Math.round(Math.abs(r.rate) / 17.7));
+    r = await settle(page);
+    await page.click('#step');
+    await clicks(r.rate > 0 ? '#cw' : '#ccw', Math.round(Math.abs(r.rate) / 1.77));
+    await settle(page);
+    await expect(page.locator('#goal-rate')).toHaveClass('met');
+    await page.click('#check');
+    await expect(page.locator('#task')).toContainText('Well regulated');
+  };
+  await skipTutorial(page);
+  await expect(page.locator('#task')).toContainText('Task 1 of 2');
   await page.click('#check');
   await expect(page.locator('#task')).toContainText('Not there yet');
+  await correctRate();
+  await page.click('#next-level');
+
+  await expect(page.locator('#task')).toContainText('Task 2 of 2');
+  const before = await reading(page);
+  await page.click('#step'); // coarse
+  const n = Math.round(before.beat / 0.39);
+  await clicks('#cw', n);
+  let after = await settle(page);
+  if (after.beat > before.beat) { await clicks('#ccw', 2 * n); after = await settle(page); }
+  expect(after.beat).toBeLessThanOrEqual(0.6);
   await page.click('#pick-regulator');
-  r = after;
-  await clicks(r.rate > 0 ? '#cw' : '#ccw', Math.round(Math.abs(r.rate) / 17.7));
-  r = await settle(page);
-  await page.click('#step');
-  await clicks(r.rate > 0 ? '#cw' : '#ccw', Math.round(Math.abs(r.rate) / 1.77));
-  await settle(page);
-  await expect(page.locator('#goal-rate')).toHaveClass('met');
-  await page.click('#check');
-  await expect(page.locator('#task')).toContainText('Well regulated');
+  await correctRate();
+  await expect(page.locator('#next-level')).toHaveText('Next: Free bench');
 });
 
 test('dragging the regulator tip changes the rate; Finnish works', async ({ page }) => {
-  await page.click('#level-rate');
+  await skipTutorial(page);
   await page.waitForTimeout(2500);
   const before = await reading(page);
   const box = (await page.locator('#scene').boundingBox())!;
