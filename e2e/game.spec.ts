@@ -1,0 +1,72 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const reading = async (p: Page) => {
+  let m: RegExpMatchArray | null = null;
+  await expect.poll(async () => { m = ((await p.getByRole('img').getAttribute('aria-label')) ?? '').match(/([+-]\d+) s\/d, (\d+)°, ([\d.]+) ms/); return !!m; }, { timeout: 20_000 }).toBe(true);
+  return { rate: Number(m![1]), amplitude: Number(m![2]), beat: Number(m![3]) };
+};
+const settle = (p: Page) => p.waitForTimeout(3200).then(() => reading(p));
+
+test.beforeEach(async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  (page as unknown as { errors: string[] }).errors = errors;
+  await page.goto('/?seed=5&gfx=low');
+});
+test.afterEach(async ({ page }) => {
+  expect((page as unknown as { errors: string[] }).errors).toEqual([]);
+  await expect(page.locator('#nogl')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('level 1: read five watches', async ({ page }) => {
+  for (let i = 0; i < 5; i++) {
+    const r = await reading(page);
+    const fault = r.beat > 0.8 ? 'beatError' : r.amplitude < 220 ? 'lowAmplitude' : r.rate > 14 ? 'fast' : r.rate < -14 ? 'slow' : 'healthy';
+    await page.click(`#fault-${fault}`);
+    await expect(page.locator('#task .say').first()).toContainText('Correct');
+    await page.click('#next');
+  }
+  await expect(page.locator('#task h2')).toHaveText('5 of 5 correct');
+  await page.click('#next-level');
+  await expect(page.locator('#level-read')).toHaveClass('ok');
+});
+
+test('level 3: beat error, then rate, with the buttons', async ({ page }) => {
+  await page.click('#level-beat');
+  let r = await reading(page);
+  const clicks = async (id: string, n: number) => { for (let i = 0; i < n; i++) await page.click(id); };
+  const n = Math.round(r.beat / 0.39);
+  await clicks('#cw', n);
+  let after = await settle(page);
+  if (after.beat > r.beat) { await clicks('#ccw', 2 * n); after = await settle(page); }
+  expect(after.beat).toBeLessThanOrEqual(0.6);
+  await page.click('#check');
+  await expect(page.locator('#task')).toContainText('Not there yet');
+  await page.click('#pick-regulator');
+  r = after;
+  await clicks(r.rate > 0 ? '#cw' : '#ccw', Math.round(Math.abs(r.rate) / 17.7));
+  r = await settle(page);
+  await page.click('#step');
+  await clicks(r.rate > 0 ? '#cw' : '#ccw', Math.round(Math.abs(r.rate) / 1.77));
+  await settle(page);
+  await expect(page.locator('#goal-rate')).toHaveClass('met');
+  await page.click('#check');
+  await expect(page.locator('#task')).toContainText('Well regulated');
+});
+
+test('dragging the regulator tip changes the rate; Finnish works', async ({ page }) => {
+  await page.click('#level-rate');
+  await page.waitForTimeout(2500);
+  const before = await reading(page);
+  const box = (await page.locator('#scene').boundingBox())!;
+  // The tip sits below and right of the jewel.
+  const size = Math.min(box.width / 12.5, box.height / 11.5);
+  const x = box.x + box.width / 2 + 2.6 * size, y = box.y + box.height / 2 + 1.7 * size;
+  await page.mouse.move(x, y); await page.mouse.down();
+  await page.mouse.move(x + 30, y - 40, { steps: 5 }); await page.mouse.up();
+  expect((await settle(page)).rate).toBeGreaterThan(before.rate + 15);
+  await page.selectOption('#language', 'fi');
+  await expect(page.locator('h1')).toHaveText('Kellon säätö');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
+});

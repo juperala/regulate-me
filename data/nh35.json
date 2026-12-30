@@ -1,0 +1,37 @@
+{
+  "id": "nh35",
+  "name": "TMI / SII NH35A",
+  "geometry": "nh35.geometry.json",
+  "spec": {
+    "vph": { "value": 21600, "source": "PDF p2" },
+    "jewels": { "value": 24, "source": "PDF p2" },
+    "rateToleranceSecPerDay": { "min": -20, "max": 40, "source": "PDF p2, at 23 +/- 2 C" },
+    "measurementSeconds": { "value": 20, "source": "PDF p2" },
+    "powerReserveHours": { "value": 41, "source": "PDF p2, 'more than'" },
+    "antimagneticAPerM": { "value": 4800, "source": "PDF p2" },
+    "liftAngleDeg": { "value": 53, "source": "Seiko NH3 series parts sheet (web search excerpt); not in the PDF" },
+    "testPositions": { "value": ["dialUp", "9up", "6up"], "source": "Seiko NH3 series parts sheet (web search excerpt); not in the PDF" },
+    "diameterMm": { "value": 27.4, "source": "PDF p1" },
+    "casingDiameterMm": { "value": 29.36, "source": "PDF p1, with dial holding spacer" },
+    "heightMm": { "value": 5.32, "source": "PDF p1" }
+  },
+  "model": {
+    "_note": "ASSUMED values for a plausible feel. Not measurements. Tune against real timegrapher readings.",
+    "activeHairspringLengthMm": 100,
+    "regulatorFollowsStud": 0.8,
+    "restShiftPerStudDeg": 1,
+    "restShiftPerRegulatorDeg": 0.03,
+    "leverRangeDeg": 25,
+    "amplitudeFullWindDialUpDeg": 275,
+    "amplitudeVerticalLossDeg": 30,
+    "amplitudeLowWindFactor": 0.68,
+    "lowWindRateSecPerDay": -12,
+    "poiseRateSecPerDay": 6,
+    "poiseAngleDeg": 40,
+    "magnetismRateSecPerDay": 90,
+    "tickNoiseMs": 0.04,
+    "dirtAmplitudeLoss": 0.4,
+    "dirtNoiseMs": 0.25,
+    "magnetismNoiseMs": 0.35
+  }
+}

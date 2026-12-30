@@ -1,0 +1,266 @@
+import '@fontsource/saira-semi-condensed/400.css';
+import '@fontsource/saira-semi-condensed/600.css';
+import './style.css';
+import { Ticker } from './audio/ticker';
+import { FAULTS, LEVELS, LOW_AMPLITUDE, READ_ROUNDS, TARGETS, faultyWatch, judge, levelWatch, type Difficulty, type Fault, type LevelId, type Verdict } from './game/levels';
+import { fill, languages } from './i18n';
+import type { Messages } from './i18n/en';
+import { defaultMovement, movements } from './movements';
+import type { Lever, MovementView, Shot } from './scene/view';
+import type { Position } from './sim/movement';
+import { Rng } from './sim/rng';
+import { Timegrapher, type Reading } from './sim/timegrapher';
+import { Watch, type Truth } from './sim/watch';
+import { LCD_H, LCD_W, drawLcd, signed } from './ui/lcd';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const spec = movements[defaultMovement]!;
+
+// --- saved preferences and progress ------------------------------------------
+interface Saved { language: string; difficulty: Difficulty; level: LevelId; passed: string[] }
+const saved: Saved = { language: 'en', difficulty: 'beginner', level: 'read', passed: [] };
+try { Object.assign(saved, JSON.parse(localStorage.getItem('watch-regulation') ?? '{}')); } catch { /* private window */ }
+if (!languages[saved.language]) saved.language = 'en';
+if (!(saved.difficulty in TARGETS)) saved.difficulty = 'beginner';
+if (!LEVELS.includes(saved.level)) saved.level = 'read';
+const save = () => { try { localStorage.setItem('watch-regulation', JSON.stringify(saved)); } catch { /* private window */ } };
+
+// --- state -------------------------------------------------------------------
+let watch: Watch;
+let graph = new Timegrapher(spec.vph);
+let reading: Reading | null = null;
+let lever: Lever = 'regulator', fine = false, slow = false, hold = false, shot: Shot = 'close';
+let hint = '';
+let result: { verdict: Verdict; truth: Truth; lowWind: boolean; magnetised: boolean } | null = null;
+let read: { faults: Fault[]; round: number; score: number; answer: Fault | null; finished: boolean };
+// A new watch every time; ?seed=5 repeats a session exactly
+const seeds = new Rng(Number(new URLSearchParams(location.search).get('seed')) || Date.now());
+const ticker = new Ticker();
+let view: MovementView | null = null;
+
+const t = (): Messages => languages[saved.language]!.messages;
+const num = (v: number, digits = 0) => v.toLocaleString(languages[saved.language]!.locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const signedLocal = (v: number) => (Math.round(v) < 0 ? '−' : '+') + num(Math.abs(Math.round(v)));
+
+// --- game flow ---------------------------------------------------------------
+function placeWatch() {
+  const seed = Math.floor(seeds.next() * 1e9);
+  const s = saved.level === 'read'
+    ? faultyWatch(read.faults[read.round]!, saved.difficulty, seed, spec)
+    : levelWatch(saved.level, saved.difficulty, seed, spec);
+  watch = new Watch(spec, s.condition, s.seed);
+  const period = graph.periodSeconds;
+  graph = new Timegrapher(spec.vph);
+  graph.liftAngle = s.liftAngle; graph.periodSeconds = period;
+  // The instrument has been listening for a while already
+  for (const b of watch.advance(24)) graph.hear(b);
+  reading = graph.reading(); hint = ''; result = null; hold = false;
+}
+function start(level: LevelId) {
+  saved.level = level; save();
+  if (level === 'read') read = { faults: [...seeds.shuffle(FAULTS), ...seeds.shuffle(FAULTS)].slice(0, READ_ROUNDS), round: 0, score: 0, answer: null, finished: false };
+  pick(level === 'beat' ? 'stud' : 'regulator');
+  placeWatch(); paint();
+}
+const passKey = (l: LevelId) => `${saved.difficulty}:${l}`;
+function markPassed() { if (!saved.passed.includes(passKey(saved.level))) saved.passed.push(passKey(saved.level)); save(); }
+
+function answer(f: Fault) {
+  if (read.answer) return;
+  read.answer = f;
+  if (f === read.faults[read.round]) read.score++;
+  paint();
+}
+function nextRound() {
+  if (read.round + 1 < READ_ROUNDS) { read.round++; read.answer = null; placeWatch(); }
+  else { read.finished = true; if (read.score >= READ_ROUNDS - 1) markPassed(); }
+  paint();
+}
+function handOver() {
+  const truth = watch.truth({ wind: 1, position: 'dialUp' });
+  const verdict = judge(truth, saved.difficulty);
+  if (watch.magnetised) verdict.pass = false;
+  const seen = watch.truth();
+  result = { verdict, truth, magnetised: watch.magnetised, lowWind: !verdict.rate && watch.wind < 0.6 && judge(seen, saved.difficulty).rate };
+  if (verdict.pass) markPassed();
+  hint = ''; paint();
+  $('task').scrollIntoView({ block: 'nearest' });
+}
+function giveHint(): string {
+  const h = t().hints, g = TARGETS[saved.difficulty];
+  if (saved.level === 'read') return fill(h.read, { n: LOW_AMPLITUDE });
+  if (!reading) return h.wait;
+  if (graph.liftAngle !== spec.liftAngleDeg) return fill(h.lift, { a: num(graph.liftAngle), b: num(spec.liftAngleDeg) });
+  if (watch.wind < 0.6) return h.wind;
+  if (watch.magnetised) return h.demag;
+  if (reading.beatErrorMs > g.beatErrorMs) return saved.level === 'rate' ? h.beatWithStud : h.beatMove;
+  if (Math.abs(reading.rate) <= g.rate) return h.ready;
+  if (Math.abs(reading.rate) < 20 && !fine) return h.fineStep;
+  return reading.rate > 0 ? h.fast : h.slow;
+}
+
+// --- levers ------------------------------------------------------------------
+function pick(l: Lever) {
+  lever = l; view?.select(l);
+  for (const k of ['regulator', 'stud'] as const) $(`pick-${k}`).setAttribute('aria-pressed', String(k === l));
+  const reg = l === 'regulator';
+  $('ccw').querySelector('span')!.textContent = reg ? t().faster : t().right;
+  $('cw').querySelector('span')!.textContent = reg ? t().slower : t().left;
+}
+function turn(l: Lever, deg: number) {
+  const moved = l === 'regulator' ? watch.moveRegulator(deg) : watch.moveStud(deg);
+  if (moved && !hold) graph.restart();
+  if (result && !result.verdict.pass) { result = null; paint(); }
+}
+/** Geared down so that a finger can place a lever to a tenth of a degree. */
+const drag = (l: Lever, px: number) => turn(l, px * (fine ? 0.015 : 0.06));
+
+// --- page --------------------------------------------------------------------
+const button = (id: string, label: string, cls = '', attrs = '') => `<button id="${id}" class="${cls}" ${attrs}>${label}</button>`;
+function taskHtml(): string {
+  const m = t(), l = saved.level;
+  if (l === 'read') {
+    const f = read.faults[read.round]!;
+    if (read.finished) {
+      const ok = read.score >= READ_ROUNDS - 1;
+      return `<h2>${fill(m.score, { n: read.score, m: READ_ROUNDS })}</h2><p>${ok ? m.readPass : m.readFail}</p><div class="row">${ok ? button('next-level', m.nextLevel, 'main') : ''}${button('again', m.again, ok ? '' : 'main')}</div>`;
+    }
+    const right = read.answer === f;
+    return `<h2>${m.question}</h2><p>${m.brief.read}</p><p class="small">${fill(m.watchOf, { n: read.round + 1, m: READ_ROUNDS })}</p>
+      <div class="row">${FAULTS.map((k) => button(`fault-${k}`, m.faults[k], read.answer && k === f ? 'right' : '', read.answer ? 'disabled' : '')).join('')}</div>
+      ${read.answer ? `<div class="say" role="status"><p><b>${right ? m.correct : fill(m.wrong, { a: m.faults[f] })}</b></p><p>${fill(m.explain[f], { n: LOW_AMPLITUDE })}</p></div>${button('next', m.next, 'main')}` : saved.difficulty === 'beginner' ? button('hint', m.hint) : ''}${hintHtml()}`;
+  }
+  const g = TARGETS[saved.difficulty], hard = saved.difficulty === 'hobbyist';
+  const extras = hard || l === 'bench';
+  return `<h2>${m.levels[l]}</h2><p>${m.brief[l]}</p>${hard && l !== 'bench' ? `<p>${m.briefHobbyist}</p>` : ''}
+    ${extras ? `<div class="row">${button('wind', m.wind)}${l === 'bench' ? `${button('demag', m.demag)}<select id="position" aria-label="${m.position}">${spec.positions.map((p) => `<option value="${p}" ${p === watch.position ? 'selected' : ''}>${m.positions[p]}</option>`).join('')}</select>` : ''}</div>` : ''}
+    <ul class="goals"><li id="goal-rate">${fill(m.goalRate, { n: g.rate })}</li><li id="goal-beat">${fill(m.goalBeat, { n: num(g.beatErrorMs, 1) })}</li></ul>
+    <p class="small">${m.judgedAt}</p>${resultHtml()}
+    ${result?.verdict.pass ? '' : `<div class="row">${button('check', m.check, 'main')}${button('hint', m.hint)}</div>`}${hintHtml()}
+    <p class="small">${m.note}</p>`;
+}
+const hintHtml = () => (hint ? `<div class="say" role="status"><p>${hint}</p></div>` : '');
+function resultHtml(): string {
+  if (!result) return '';
+  const m = t(), { verdict: v, truth } = result, l = saved.level as Exclude<LevelId, 'read'>;
+  const why = v.pass ? m.why[l] : [
+    result.magnetised && m.failWhy.magnetised, result.lowWind ? m.failWhy.lowWind : !v.rate && m.failWhy.rate, !v.beatError && m.failWhy.beatError,
+  ].filter(Boolean).join(' ');
+  return `<div class="say" role="status"><p><b>${v.pass ? m.pass : m.fail}</b> ${fill(m.result, { rate: signedLocal(truth.rate), beat: num(truth.beatErrorMs, 1) })}</p><p>${why}</p></div>
+    ${v.pass ? `<div class="row">${l !== 'bench' ? button('next-level', m.nextLevel, 'main') : ''}${button('again', m.again, l === 'bench' ? 'main' : '')}</div>` : ''}`;
+}
+function look(path: string): string {
+  return path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], t()) as string;
+}
+function paint() {
+  const m = t();
+  document.documentElement.lang = saved.language;
+  document.title = m.title;
+  document.querySelectorAll<HTMLElement>('[data-t]').forEach((e) => { e.textContent = look(e.dataset.t!); });
+  document.querySelectorAll<HTMLElement>('[data-label]').forEach((e) => { e.setAttribute('aria-label', look(e.dataset.label!)); });
+  $('levels').innerHTML = LEVELS.map((l) => {
+    const ok = saved.passed.includes(passKey(l));
+    return `<button id="level-${l}" class="${ok ? 'ok' : ''}" aria-current="${l === saved.level}"${ok ? ` aria-label="${m.levels[l]}, ${m.done}"` : ''}>${m.levels[l]}</button>`;
+  }).join('');
+  const nav = $('levels'), tab = $(`level-${saved.level}`);
+  nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - 20;
+  $<HTMLSelectElement>('difficulty').value = saved.difficulty;
+  $('step').textContent = fine ? m.fine : m.coarse;
+  $('shot').textContent = shot === 'close' ? m.shot.whole : m.shot.close;
+  $('hold').textContent = hold ? m.device.run : m.device.hold;
+  $('lift-down').setAttribute('aria-label', `${m.device.lift} −`); $('lift-up').setAttribute('aria-label', `${m.device.lift} +`);
+  $('levers').hidden = saved.level === 'read';
+  $('levers').style.display = saved.level === 'read' ? 'none' : '';
+  pick(lever);
+  $('task').innerHTML = taskHtml();
+  shown = ''; refreshNumbers();
+}
+let shown = '';
+function refreshNumbers() {
+  const m = t(), r = reading;
+  const label = `${m.device.reading}: ${r ? `${signed(r.rate, 0)} s/d, ${Math.round(r.amplitude)}°, ${r.beatErrorMs.toFixed(1)} ms` : m.device.waiting}`;
+  if (label === shown) return;
+  shown = label;
+  $('lcd').setAttribute('aria-label', label);
+  if (saved.level === 'read') return;
+  const v = r && judge(r, saved.difficulty);
+  $('goal-rate')?.classList.toggle('met', !!v?.rate);
+  $('goal-beat')?.classList.toggle('met', !!v?.beatError);
+}
+
+const toggle = (id: string, on: boolean) => $(id).setAttribute('aria-pressed', String(on));
+document.addEventListener('click', (e) => {
+  const id = (e.target as HTMLElement).closest('button')?.id;
+  if (!id) return;
+  const step = fine ? 0.1 : 1;
+  const actions: Record<string, () => void> = {
+    'pick-regulator': () => pick('regulator'), 'pick-stud': () => pick('stud'),
+    ccw: () => turn(lever, step), cw: () => turn(lever, -step),
+    step: () => { fine = !fine; $('step').textContent = fine ? t().fine : t().coarse; },
+    shot: () => { shot = shot === 'close' ? 'whole' : 'close'; view?.setShot(shot); $('shot').textContent = shot === 'close' ? t().shot.whole : t().shot.close; },
+    rotor: () => { const on = $('rotor').getAttribute('aria-pressed') !== 'true'; toggle('rotor', on); view?.setRotor(on); },
+    slow: () => { slow = !slow; toggle('slow', slow); },
+    sound: () => { void ticker.toggle().then((on) => toggle('sound', on), () => toggle('sound', false)); },
+    'lift-down': () => graph.setLiftAngle(graph.liftAngle - 1), 'lift-up': () => graph.setLiftAngle(graph.liftAngle + 1),
+    period: () => graph.nextPeriod(), clear: () => { graph.clear(); reading = null; },
+    hold: () => { hold = !hold; if (!hold) graph.clear(); $('hold').textContent = hold ? t().device.run : t().device.hold; },
+    wind: () => { watch.windFully(); graph.restart(); }, demag: () => { watch.demagnetise(); graph.restart(); },
+    hint: () => { hint = giveHint(); paint(); }, check: handOver, next: nextRound,
+    again: () => start(saved.level), 'next-level': () => start(LEVELS[LEVELS.indexOf(saved.level) + 1]!),
+  };
+  if (id.startsWith('level-')) start(id.slice(6) as LevelId);
+  else if (id.startsWith('fault-')) answer(id.slice(6) as Fault);
+  else actions[id]?.();
+});
+document.addEventListener('change', (e) => {
+  const s = e.target as HTMLSelectElement;
+  if (s.id === 'language') { saved.language = s.value; hint = ''; save(); paint(); }
+  if (s.id === 'difficulty') { saved.difficulty = s.value as Difficulty; save(); start(saved.level); }
+  if (s.id === 'position') { watch.setPosition(s.value as Position); graph.restart(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (saved.level === 'read' || (e.target as HTMLElement).tagName === 'SELECT') return;
+  const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (dir) { e.preventDefault(); turn(lever, dir * (fine ? 0.1 : 1)); }
+});
+$('language').innerHTML = Object.entries(languages).map(([k, l]) => `<option value="${k}" ${k === saved.language ? 'selected' : ''}>${l.name}</option>`).join('');
+
+// --- loop --------------------------------------------------------------------
+const lcd = $<HTMLCanvasElement>('lcd').getContext('2d')!;
+const pixels = document.createElement('canvas'); pixels.width = LCD_W; pixels.height = LCD_H;
+const px = pixels.getContext('2d')!;
+/** Enlarges the picture and draws the gaps between LCD dots. */
+function showLcd() {
+  drawLcd(px, graph, reading, spec.vph, watch.time, hold);
+  // Whole device pixels per LCD dot, so that dots stay even at any size
+  const c = lcd.canvas, k = Math.max(1, Math.round((c.clientWidth * devicePixelRatio) / LCD_W));
+  if (c.width !== LCD_W * k) { c.width = LCD_W * k; c.height = LCD_H * k; }
+  lcd.imageSmoothingEnabled = false; lcd.drawImage(pixels, 0, 0, c.width, c.height);
+  if (k < 3) return;
+  lcd.fillStyle = 'rgba(8,24,120,.3)';
+  for (let x = k - 1; x < c.width; x += k) lcd.fillRect(x, 0, 1, c.height);
+  for (let y = k - 1; y < c.height; y += k) lcd.fillRect(0, y, c.width, 1);
+}
+
+let last = performance.now(), nextReading = 0, angle = 0;
+function frame(now: number) {
+  requestAnimationFrame(frame);
+  const real = Math.min(1, (now - last) / 1000); last = now;
+  const beats = watch.advance(watch.time + real * (slow ? 0.08 : 1));
+  if (!hold) for (const b of beats) graph.hear(b);
+  ticker.play(beats, watch.time);
+  if (now > nextReading) {
+    nextReading = now + 250;
+    if (!hold) reading = graph.reading();
+    refreshNumbers(); showLcd();
+  }
+  const before = angle; angle = watch.balanceAngle();
+  view?.render({ balance: angle, blur: slow ? 0 : angle - before, regulator: watch.regulatorDeg, stud: watch.studDeg }, real);
+}
+start(saved.level);
+requestAnimationFrame(frame);
+// The page is usable before the 3D code has loaded
+void document.fonts.load('600 74px "Saira Semi Condensed"').catch(() => null).then(() => import('./scene/view')).then(({ MovementView }) => {
+  view = new MovementView($<HTMLCanvasElement>('scene'), spec.id, { select: pick, drag: (l, p) => { if (saved.level !== 'read') drag(l, p); } });
+  view.select(lever);
+}).catch((e: unknown) => { console.error(e); $('nogl').hidden = false; $('scene').hidden = true; });

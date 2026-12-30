@@ -1,0 +1,141 @@
+{
+  "source": "TMI NH35A Specification and Drawing, page 3 (Appearance - 1)",
+  "units": "mm; degrees counter-clockwise from +x",
+  "frame": "origin = movement centre, movement-side view, stem at +y",
+  "scaleCheck": {
+    "measuredOutlineDiameter": 29.253,
+    "statedOnPage5": 29.255
+  },
+  "parts": {
+    "movementCentre": {
+      "x": -0.001,
+      "y": -0.001,
+      "circleDiameters": [
+        0.16,
+        0.26,
+        0.61,
+        0.66,
+        0.76,
+        0.88,
+        1.4,
+        1.43,
+        1.5,
+        1.6,
+        6.1,
+        15.7,
+        17.2,
+        20.59,
+        22.1,
+        26.7,
+        26.8,
+        27.0,
+        27.32,
+        27.39,
+        27.9,
+        29.23
+      ],
+      "identification": "inferred"
+    },
+    "balance": {
+      "x": -0.557,
+      "y": -6.823,
+      "circleDiameters": [
+        0.8,
+        1.16,
+        1.38,
+        1.44,
+        1.52,
+        1.58,
+        1.95,
+        2.05,
+        2.9,
+        3.0,
+        3.93,
+        3.98,
+        4.0,
+        4.06,
+        4.08,
+        4.18,
+        4.24,
+        4.27,
+        4.32,
+        4.45,
+        4.52,
+        4.6,
+        4.72,
+        4.79,
+        4.87,
+        4.96,
+        5.0,
+        5.03,
+        5.14,
+        6.06,
+        6.14,
+        7.98,
+        8.3,
+        9.0,
+        9.3
+      ],
+      "identification": "inferred"
+    },
+    "ratchetWheelAndBarrel": {
+      "x": 6.322,
+      "y": 2.02,
+      "circleDiameters": [
+        1.7,
+        2.5,
+        4.24,
+        4.3,
+        11.2,
+        11.3,
+        12.1
+      ],
+      "identification": "labelled"
+    },
+    "firstReductionWheel": {
+      "x": -5.487,
+      "y": -0.415,
+      "circleDiameters": [
+        2.14,
+        2.2,
+        6.0
+      ],
+      "identification": "labelled"
+    },
+    "secondReductionWheel": {
+      "x": 2.398,
+      "y": 5.349,
+      "circleDiameters": [
+        0.3,
+        0.45,
+        0.7,
+        0.8,
+        0.86,
+        3.0,
+        6.2,
+        6.27
+      ],
+      "identification": "labelled"
+    },
+    "balanceBridgeScrew": {
+      "x": -7.199,
+      "y": -6.65,
+      "circleDiameters": [
+        1.28,
+        1.6,
+        1.8,
+        1.92
+      ],
+      "identification": "inferred"
+    }
+  },
+  "regulatingOrgan": {
+    "note": "Angles are about the balance centre, as drawn. Read off by hand.",
+    "regulatorArmAngle": -35.4,
+    "studArmAngle": -95.4,
+    "tipRadiusApprox": 3.06,
+    "curbPinRadiusApprox": 2.35,
+    "indexPointerAngle": 176.6,
+    "identification": "inferred; see docs/NH35.md"
+  }
+}

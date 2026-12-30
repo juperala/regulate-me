@@ -1,0 +1,6 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+# Third-party manufacturer drawings and photos: keep local, do not publish.
+reference/
