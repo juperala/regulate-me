@@ -14,7 +14,7 @@ The first release covers the NH35 and levels 1-3 only.
 | 2 Timegrapher | Done; owner has not judged it yet |
 | 3 Regulating organ | Built; frame rate not measured on a real phone |
 | 4 Full NH35 and sound | First version; owner has not judged the likeness |
-| 5 Release | Levels, progress and deploy workflow exist; not released |
+| 5 Release | Start screen, levels, progress and deploy workflow exist; not released |
 
 ## Milestones
 
@@ -46,6 +46,8 @@ Lessons, goals, feedback, saved progress and deployment.
 ETA 2824-2 as the test of the movement data format, then levels 4-6 and the other movements.
 
 ## Levels
+Beginners start with an interactive tutorial on the balance, regulator and stud support. Beginner watches start near the target (14-24 s/d, about 1 ms); enthusiast watches start at 20-40 s/d and about 1.5 ms.
+
 1. **Read the timegrapher.** Identify fast, slow, beat error and low amplitude.
 2. **Correct the rate.** Move the regulator only.
 3. **Correct beat error.** Move the stud, see the rate shift, then correct the rate.

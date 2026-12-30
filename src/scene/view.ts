@@ -9,7 +9,7 @@ import type { MovementModel } from './model';
 import { buildNh35 } from './nh35';
 
 export type Lever = 'regulator' | 'stud';
-export type Shot = 'close' | 'whole';
+export type Shot = 'close' | 'whole' | 'home';
 const builders: Record<string, () => MovementModel> = { nh35: buildNh35 };
 
 /** Draws the movement and turns drags into lever movements. Holds no watch state of its own. */
@@ -105,6 +105,10 @@ export class MovementView {
       const target = new THREE.Vector3(x - 0.2, y - 0.1, 2), d = fit(12.5, 11.5);
       return [new THREE.Vector3(target.x + d * 0.06, target.y - d * 0.34, 2 + d * 0.94), target];
     }
+    if (shot === 'home') {
+      const target = new THREE.Vector3(0, 0.6, 0), d = fit(33, 31);
+      return [new THREE.Vector3(-d * 0.24, 0.6 - d * 0.46, d * 0.85), target];
+    }
     const target = new THREE.Vector3(0, -2.2, 0), d = fit(32, 41);
     return [new THREE.Vector3(d * 0.05, -d * 0.24, d * 0.97), target];
   }
@@ -115,7 +119,13 @@ export class MovementView {
     this.flight = { from: [this.camera.position.clone(), this.controls.target.clone()], to, t: 0 };
   }
   setRotor(on: boolean) { this.model.rotor.visible = on; this.renderer.shadowMap.needsUpdate = true; }
-  select(l: Lever) { this.model.highlight(l); }
+  select(l: Lever | null) { this.model.highlight(l); }
+
+  /** Where a lever's brass tip is on the canvas, in CSS pixels. */
+  tip(l: Lever): { x: number; y: number } {
+    const p = this.model.handles.find((h) => h.name === l)!.getWorldPosition(new THREE.Vector3()).project(this.camera);
+    return { x: ((p.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - p.y) / 2) * this.canvas.clientHeight };
+  }
 
   private resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas.parentElement!;

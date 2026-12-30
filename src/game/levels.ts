@@ -2,14 +2,14 @@ import type { MovementSpec } from '../sim/movement';
 import { Rng } from '../sim/rng';
 import type { Truth, WatchCondition } from '../sim/watch';
 
-export type Difficulty = 'beginner' | 'hobbyist';
-export type LevelId = 'read' | 'rate' | 'beat' | 'bench';
-export const LEVELS: readonly LevelId[] = ['read', 'rate', 'beat', 'bench'];
+export type Difficulty = 'beginner' | 'enthusiast';
+export type LevelId = 'levers' | 'read' | 'rate' | 'beat' | 'bench';
+export const LEVELS: readonly LevelId[] = ['levers', 'read', 'rate', 'beat', 'bench'];
 
 /** Gameplay estimates, not factory limits. Change them here. */
 export const TARGETS: Record<Difficulty, { rate: number; beatErrorMs: number }> = {
   beginner: { rate: 10, beatErrorMs: 0.6 },
-  hobbyist: { rate: 5, beatErrorMs: 0.3 },
+  enthusiast: { rate: 5, beatErrorMs: 0.3 },
 };
 export const LOW_AMPLITUDE = 220;
 
@@ -19,7 +19,7 @@ export const READ_ROUNDS = 5;
 
 export interface Setup { condition: Partial<WatchCondition>; liftAngle: number; seed: number }
 
-/** A watch for the reading exercise: exactly one fault, clear for beginners and subtler for hobbyists. */
+/** A watch for the reading exercise: exactly one fault, clear for beginners and subtler for enthusiasts. */
 export function faultyWatch(fault: Fault, difficulty: Difficulty, seed: number, spec: MovementSpec): Setup {
   const r = new Rng(seed), easy = difficulty === 'beginner';
   const c: Partial<WatchCondition> = { rate: r.range(-4, 4), restOffsetDeg: r.sign() * r.range(0, 0.5) };
@@ -31,18 +31,22 @@ export function faultyWatch(fault: Fault, difficulty: Difficulty, seed: number, 
   return { condition: c, liftAngle: spec.liftAngleDeg, seed };
 }
 
-export function levelWatch(level: Exclude<LevelId, 'read'>, difficulty: Difficulty, seed: number, spec: MovementSpec): Setup {
-  const r = new Rng(seed), hard = difficulty === 'hobbyist';
-  const c: Partial<WatchCondition> = { rate: r.sign() * r.range(25, 75), restOffsetDeg: r.sign() * r.range(0, 0.5) };
-  if (level !== 'rate') c.restOffsetDeg = r.sign() * r.range(5, 11);
-  // Hobbyists get a watch from the drawer and an instrument at its default setting
-  if (hard) c.wind = r.range(0.12, 0.3);
-  if (level === 'bench') {
-    c.magnetised = r.next() < 0.35;
-    c.wind = r.range(0.15, 1);
-    c.dirt = r.range(0, 0.25);
+/** Beginners start close to the target. Enthusiasts get about 1.5 ms and 20-40 s/d on the display. */
+export function levelWatch(level: Exclude<LevelId, 'read' | 'levers'>, difficulty: Difficulty, seed: number, spec: MovementSpec): Setup {
+  const r = new Rng(seed), hard = difficulty === 'enthusiast';
+  const c: Partial<WatchCondition> = { restOffsetDeg: r.sign() * r.range(0, 0.5) };
+  if (!hard) {
+    c.rate = r.sign() * r.range(14, 24);
+    if (level !== 'rate') c.restOffsetDeg = r.sign() * r.range(2.2, 3.2);
+    return { condition: c, liftAngle: spec.liftAngleDeg, seed };
   }
-  return { condition: c, liftAngle: hard || level === 'bench' ? 52 : spec.liftAngleDeg, seed };
+  // From the drawer: nearly unwound, and the instrument at its default setting. Low wind costs
+  // some rate, so the ranges are shifted to keep both the displayed and the true rate in 20-40.
+  c.rate = r.sign() > 0 ? r.range(29, 40) : -r.range(20, 31);
+  if (level !== 'rate') c.restOffsetDeg = r.sign() * r.range(3, 4);
+  c.wind = r.range(0.12, 0.3);
+  if (level === 'bench') { c.magnetised = r.next() < 0.35; c.dirt = r.range(0, 0.25); }
+  return { condition: c, liftAngle: 52, seed };
 }
 
 export interface Verdict { rate: boolean; beatError: boolean; pass: boolean }

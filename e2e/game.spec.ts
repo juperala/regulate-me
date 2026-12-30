@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   (page as unknown as { errors: string[] }).errors = errors;
   await page.goto('/?seed=5&gfx=low');
+  await page.click('#start');
 });
 test.afterEach(async ({ page }) => {
   expect((page as unknown as { errors: string[] }).errors).toEqual([]);
@@ -19,7 +20,42 @@ test.afterEach(async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('start screen: choices shape the game', async ({ page }) => {
+  await page.goBack();
+  await expect(page.locator('h1')).toHaveText('Regulate Me!');
+  await expect(page.locator('#movement-nh35')).toBeChecked();
+  await expect(page.locator('#catalog input:disabled')).toHaveCount(11);
+  await page.check('#who-enthusiast');
+  await page.click('#start');
+  await page.click('#level-rate');
+  await expect(page.locator('#task')).toContainText('±5 s/d');
+  await expect(page.locator('#hint')).toHaveCount(0);
+  await expect(page.locator('#cw span')).toHaveText('−');
+  await page.reload();
+  await expect(page.locator('#levels')).toBeVisible();
+  await page.click('#menu');
+  await expect(page.locator('#who-enthusiast')).toBeChecked();
+});
+
+test('beginners start with the lever tutorial', async ({ page }) => {
+  await expect(page.locator('#task h2')).toHaveText('The balance keeps time');
+  await expect(page.locator('#tag-regulator')).toBeVisible();
+  await page.click('#tutorial-next');
+  await page.click('#ccw'); await page.click('#ccw');
+  await expect(page.locator('#task .met')).toBeVisible();
+  expect((await settle(page)).rate).toBeGreaterThan(25);
+  await page.click('#tutorial-next');
+  for (let i = 0; i < 3; i++) await page.click('#cw');
+  await expect(page.locator('#task .met')).toBeVisible();
+  expect((await settle(page)).beat).toBeGreaterThan(0.9);
+  await page.click('#tutorial-next'); await page.click('#tutorial-next');
+  await expect(page.locator('#level-read')).toHaveAttribute('aria-current', 'true');
+  await page.click('#menu');
+  await expect(page.locator('#start')).toHaveText('Continue: Read the timegrapher');
+});
+
 test('level 1: read five watches', async ({ page }) => {
+  await page.click('#level-read');
   for (let i = 0; i < 5; i++) {
     const r = await reading(page);
     const fault = r.beat > 0.8 ? 'beatError' : r.amplitude < 220 ? 'lowAmplitude' : r.rate > 14 ? 'fast' : r.rate < -14 ? 'slow' : 'healthy';
@@ -66,7 +102,8 @@ test('dragging the regulator tip changes the rate; Finnish works', async ({ page
   await page.mouse.move(x, y); await page.mouse.down();
   await page.mouse.move(x + 30, y - 40, { steps: 5 }); await page.mouse.up();
   expect((await settle(page)).rate).toBeGreaterThan(before.rate + 15);
+  await page.click('#menu');
   await page.selectOption('#language', 'fi');
-  await expect(page.locator('h1')).toHaveText('Kellon säätö');
+  await expect(page.locator('.tag')).toHaveText('Opi säätämään kelloa');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
 });

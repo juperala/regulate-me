@@ -8,7 +8,7 @@ import { Watch } from '../src/sim/watch';
 const spec = movements.nh35!;
 const seeds = Array.from({ length: 200 }, (_, i) => i + 1);
 
-describe.each(['beginner', 'hobbyist'] as const)('%s', (d) => {
+describe.each(['beginner', 'enthusiast'] as const)('%s', (d) => {
   it('reading exercise shows exactly the fault it claims', () => {
     for (const fault of FAULTS) for (const seed of seeds) {
       const s = faultyWatch(fault, d, seed, spec);
@@ -34,6 +34,21 @@ describe.each(['beginner', 'hobbyist'] as const)('%s', (d) => {
       expect(judge(w.truth({ wind: 1, position: 'dialUp' }), d).pass).toBe(true);
     }
   });
+  it('starts as far off as the player asked for', () => {
+    for (const level of ['rate', 'beat', 'bench'] as const) for (const seed of seeds) {
+      const s = levelWatch(level, d, seed, spec);
+      if (s.condition.magnetised) continue;
+      const w = new Watch(spec, s.condition, seed);
+      for (const t of [w.truth(), w.truth({ wind: 1 })]) {
+        const [lo, hi] = d === 'beginner' ? [14, 24] : [20, 40];
+        expect(Math.abs(t.rate)).toBeGreaterThanOrEqual(lo!);
+        expect(Math.abs(t.rate)).toBeLessThanOrEqual(hi!);
+        if (level === 'rate') continue;
+        expect(t.beatErrorMs).toBeGreaterThan(d === 'beginner' ? 0.65 : 1.1);
+        expect(t.beatErrorMs).toBeLessThan(d === 'beginner' ? 1.3 : 2.1);
+      }
+    }
+  });
   it('one coarse step can overshoot, one fine step cannot', () => {
     const w = new Watch(spec, {}, 1);
     w.moveRegulator(0.1);
@@ -48,7 +63,7 @@ it('every language uses the same placeholders as English', () => {
     if (typeof a === 'string') {
       const marks = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
       expect(marks(b as string), path).toBe(marks(a));
-      expect((b as string).length, path).toBeGreaterThan(0);
+      expect(!!b, `${path} translated`).toBe(!!a);
     } else for (const k in a as object) walk((a as never)[k], (b as never)[k], `${path}.${k}`);
   };
   for (const [k, l] of Object.entries(languages)) walk(en, l.messages, k);

@@ -5,13 +5,12 @@ body{margin:0;background:var(--mat);color:var(--ink);font:16px/1.45 "Saira Semi 
 button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #7db0ff;outline-offset:2px}
 header{display:flex;align-items:center;gap:8px 24px;padding:8px 16px;flex-wrap:wrap}
-h1{font-size:22px;line-height:1.1;margin:0;font-weight:600}
+#menu{border:0;background:none;font-size:21px;font-weight:600;min-height:44px;padding:0 6px;white-space:nowrap}
 #levels{display:flex;gap:4px;flex:1;overflow-x:auto}
 #levels button{flex:none;border:0;background:none;color:var(--soft);padding:0 12px;min-height:44px;border-radius:8px}
 #levels button[aria-current=true]{background:var(--ink);color:#15302a;font-weight:600}
 #levels .ok::after{content:"✓";margin-left:6px;color:var(--brass)}
 #levels [aria-current=true].ok::after{color:#8a6410}
-.prefs{display:flex;gap:8px}
 select{background:var(--mat2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,34vw)}
 #stage{position:relative;overflow:hidden;background:#24463c}
@@ -45,13 +44,13 @@ aside{overflow-y:auto;padding:4px 18px 18px;display:flex;flex-direction:column;g
 .lift{display:flex;align-items:center;gap:6px;text-align:center;font-size:14px;line-height:1.1}
 .lift button{flex:0 0 44px;font-size:22px}
 .lift span{flex:1}
-.plate{margin:8px 0 0;font-size:13px;color:#5b5a50}
 #task h2{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:600}
 #task p{margin:0 0 10px;max-width:62ch}
 #task .goals{list-style:none;padding:0;margin:0 0 8px}
-#task .goals li{padding:3px 0 3px 28px;position:relative}
-#task .goals li::before{content:"";position:absolute;left:3px;top:8px;width:12px;height:12px;border:2px solid var(--soft);border-radius:50%}
-#task .goals .met::before{background:var(--brass);border-color:var(--brass)}
+#task .goals.live li{padding-left:28px}
+#task .goals li{padding:3px 0;position:relative}
+#task .goals.live li::before{content:"";position:absolute;left:3px;top:8px;width:12px;height:12px;border:2px solid var(--soft);border-radius:50%}
+#task .goals.live .met::before{background:var(--brass);border-color:var(--brass)}
 #task .small{color:var(--soft);font-size:14px}
 #task .row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #task button,#task select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--mat2);padding:0 16px}
@@ -60,22 +59,70 @@ aside{overflow-y:auto;padding:4px 18px 18px;display:flex;flex-direction:column;g
 #task button:disabled{cursor:default;opacity:.55}
 .say{background:var(--mat2);border-radius:10px;padding:12px 14px;margin:10px 0}
 #task .say p:last-child{margin:0}
+/* Lever tutorial: names on the picture, one lever at a time */
+.tag3d{display:none;position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;background:#12261fd9;border-radius:6px;padding:3px 9px;font-weight:600;font-size:15px}
+.tutorial .tag3d{display:block}
+.tag3d.on{background:var(--brass);color:#241b05}
+#tag-regulator{margin:-13px 0 0 24px}
+#tag-stud{margin:-13px 0 0 -24px;translate:-100% 0}
+.tutorial .views,.tutorial .pick,.tutorial #drag-hint{display:none}
+/* Start screen: the movement is the picture, the choices sit beside it */
+#home{display:none}
+body.home header,body.home aside,body.home .views,body.home #levers{display:none!important}
+body.home main{grid-template-columns:minmax(440px,46%) minmax(0,1fr)}
+body.home #home{display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding:22px clamp(20px,3.4vw,56px) 24px;position:relative}
+body.home #scene{pointer-events:none}
+#home>*{flex:none;max-width:600px}
+#language{align-self:flex-end;margin-bottom:-30px}
+#home h1{font-size:clamp(40px,5vw,60px);line-height:1;margin:0;font-weight:600;padding-right:110px}
+#home p{margin:0 0 14px}
+#home .tag{font-size:23px;color:var(--brass);margin:6px 0 10px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{padding:0;margin-bottom:8px;font-weight:600;font-size:18px}
+#who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#home label{position:relative;display:block;cursor:pointer}
+#home input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+#home label>span{display:block;height:100%;border:2px solid var(--line);border-radius:10px;background:var(--mat2);padding:10px 14px}
+#home label b{display:block;font-size:19px;line-height:1.25}
+#home label small{font-size:15px;color:var(--soft)}
+#home input:checked+span{border-color:var(--brass);background:#31574a}
+#home input:focus-visible+span{outline:3px solid #7db0ff;outline-offset:2px}
+#catalog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:10px 18px}
+.soon div{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
+#home .soon p{margin:0 0 6px;font-size:14px;color:var(--soft)}
+.soon div>b{font-weight:400;color:var(--soft)}
+#home .soon label{cursor:not-allowed}
+#home .soon label>span{border:1px dashed var(--line);background:none;color:var(--soft);padding:4px 2px;text-align:center;font-size:15px}
+#start{background:var(--brass);color:#241b05;border:0;border-radius:10px;min-height:54px;font-size:20px;font-weight:600;padding:0 28px;align-self:flex-start;min-width:200px}
+#home .note{font-size:14px;color:var(--soft);margin:14px 0 0}
+body:not(.easy) #drag-hint,body:not(.easy) .pick small{display:none}
 @media(max-width:860px){
   html,body{height:auto}
+  body.home #stage{order:0;height:36svh;min-height:230px;margin:0}
+  body.home #home{order:1;padding:16px 16px 24px;overflow:visible}
+  #home h1{font-size:40px}
+  #home .tag{font-size:21px}
+  #catalog{grid-template-columns:minmax(0,1fr)}
+  #start{align-self:stretch}
   main{display:flex;flex-direction:column}
   aside{display:contents}
   #device{order:0;margin:0 12px;padding:8px 10px 6px;border-radius:10px 10px 14px 14px}
   .screen{padding:7px}.screen::after{inset:7px}
-  .keys{margin-top:8px;gap:6px}.plate{display:none}
-  .keys button{font-size:14px}
+  .keys{margin-top:8px;gap:6px}  .keys button{font-size:14px}
   #stage{order:1;flex:none;height:max(400px,calc(100svh - 384px));margin-top:10px}
   #task{order:2;padding:16px}
   header{padding:8px 12px;gap:6px 10px}
-  h1{flex:1;font-size:19px}
   #levels{order:3;flex-basis:100%}
-  .prefs select{max-width:112px}
   #levers p{display:none}
   .views{top:8px;left:8px;right:8px}.views button{padding:0 10px;font-size:15px}
 }
 .turn span{white-space:nowrap}
 @media(max-width:860px){.turn button{gap:5px;padding:0 8px!important}.keys{grid-template-columns:minmax(0,2.3fr) repeat(3,minmax(0,1fr))}.lift{gap:3px}.lift button{flex-basis:40px}}
+@media(max-width:860px){
+  .tutorial #task{order:-1;padding:6px 16px 8px}
+  .tutorial #task h2{font-size:21px}
+  .tutorial #task .row{margin:8px 0 0}
+  .tutorial .keys{display:none}
+  .tutorial #stage{height:max(320px,calc(100svh - 590px));min-height:320px}
+  .tutorial .tag3d{font-size:14px;padding:2px 7px}
+}

@@ -1,4 +1,4 @@
-# Watch regulation game
+# Regulate Me!
 
 A browser game that teaches mechanical watch regulation. First movement: TMI/SII NH35A. Later: Miyota 8200 and 9000, ETA 2824-2, Sellita SW200-1 and SW300-1.
 

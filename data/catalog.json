@@ -1,0 +1,7 @@
+[
+  { "maker": "TMI / Seiko", "movements": [{ "name": "NH35", "id": "nh35" }] },
+  { "maker": "ETA", "movements": [{ "name": "2824-2" }, { "name": "2892-A2" }, { "name": "7750" }] },
+  { "maker": "Sellita", "movements": [{ "name": "SW200-1" }, { "name": "SW300-1" }, { "name": "SW500" }] },
+  { "maker": "Miyota", "movements": [{ "name": "8215" }, { "name": "9015" }, { "name": "9039" }] },
+  { "maker": "Soprod", "movements": [{ "name": "P024" }, { "name": "M100" }] }
+]

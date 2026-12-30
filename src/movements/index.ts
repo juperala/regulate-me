@@ -1,3 +1,4 @@
+import catalogData from '../../data/catalog.json';
 import nh35 from '../../data/nh35.json';
 import nh35Geometry from '../../data/nh35.geometry.json';
 import type { MovementSpec, Position } from '../sim/movement';
@@ -14,4 +15,6 @@ export const movements: Record<string, MovementSpec> = {
     model: nh35.model,
   },
 };
+/** The start screen's list. A movement without an id, or without data above, is shown as coming soon. */
+export const catalog: { maker: string; movements: { name: string; id?: string }[] }[] = catalogData;
 export const defaultMovement = nh35.id;
