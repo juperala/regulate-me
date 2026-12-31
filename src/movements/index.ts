@@ -1,4 +1,3 @@
-import catalogData from '../../data/catalog.json';
 import eta2824 from '../../data/eta2824-2.json';
 import eta2824Geometry from '../../data/eta2824-2.geometry.json';
 import nh35 from '../../data/nh35.json';
@@ -46,7 +45,6 @@ const all: MovementSpec[] = [
     model: sw200.model,
   },
 ];
+/** By id, in the order of the start screen's list. */
 export const movements: Record<string, MovementSpec> = Object.fromEntries(all.map((m) => [m.id, m]));
-/** The start screen's list. A movement without an id, or without data above, is shown as coming soon. */
-export const catalog: { maker: string; movements: { name: string; id?: string }[] }[] = catalogData;
 export const defaultMovement = nh35.id;

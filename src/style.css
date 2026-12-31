@@ -94,12 +94,9 @@ legend{padding:0;margin-bottom:8px;font-weight:600;font-size:18px}
 #home label small{font-size:15px;color:var(--soft)}
 #home input:checked+span{border-color:var(--brass);background:#31574a}
 #home input:focus-visible+span{outline:3px solid #7db0ff;outline-offset:2px}
-#catalog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:10px 18px}
-.soon div{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
-#home .soon p{margin:0 0 6px;font-size:14px;color:var(--soft)}
-.soon div>b{font-weight:400;color:var(--soft)}
-#home .soon label{cursor:not-allowed}
-#home .soon label>span{border:1px dashed var(--line);background:none;color:var(--soft);padding:4px 2px;text-align:center;font-size:15px}
+#home #movements{margin:0 0 20px}
+#movements label{display:block;font-weight:600;font-size:18px;margin-bottom:8px}
+#movement{width:100%;max-width:340px;min-height:48px;padding:0 12px;font-weight:600}
 #start{background:var(--brass);color:#241b05;border:0;border-radius:10px;min-height:54px;font-size:20px;font-weight:600;padding:0 28px;align-self:flex-start;min-width:200px}
 #practice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
 #practice b{font-weight:400;color:var(--soft);margin-right:4px}
@@ -112,7 +109,7 @@ body:not(.easy) #drag-hint,body:not(.easy) .pick small{display:none}
   body.home #home{order:1;padding:16px 16px 24px;overflow:visible}
   #home h1{font-size:40px}
   #home .tag{font-size:21px}
-  #catalog{grid-template-columns:minmax(0,1fr)}
+  #movement{max-width:none}
   #start{align-self:stretch}
   main{display:flex;flex-direction:column}
   aside{display:contents}

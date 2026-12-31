@@ -14,7 +14,7 @@ export const fi: Messages = {
     who: 'Kuinka hyvin tunnet kellot?',
     beginner: 'Tämä on minulle uutta. Peli selittää vaiheet, antaa vihjeitä ja näyttää, milloin tavoite täyttyy.',
     enthusiast: 'Osaan perusteet. Tavoitteet ovat tiukemmat, vihjeitä ei ole ja kello pitää tarkistaa ennen säätöä.',
-    movement: 'Valitse koneisto', soon: 'Tulossa',
+    movement: 'Valitse koneisto',
     practice: 'Tai harjoittele', start: 'Aloita', resume: 'Jatka: {l}', menu: 'Aloitusnäyttö',
   },
   language: 'Kieli',

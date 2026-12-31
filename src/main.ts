@@ -5,7 +5,7 @@ import { Ticker } from './audio/ticker';
 import { FAULTS, LEVELS, LOW_AMPLITUDE, PRACTICE, READ_ROUNDS, STEADY_SECONDS, TARGETS, TASKS, faultyWatch, following, judge, levelWatch, outcome, resumeAt, type Difficulty, type Fault, type LevelId, type Outcome, type Setup } from './game/levels';
 import { fill, languages, pickLanguage } from './i18n';
 import type { Messages } from './i18n/en';
-import { catalog, defaultMovement, movements } from './movements';
+import { defaultMovement, movements } from './movements';
 import type { Lever, MovementView, Shot } from './scene/view';
 import type { Position } from './sim/movement';
 import { Rng } from './sim/rng';
@@ -212,10 +212,7 @@ function paint() {
   $('practice').innerHTML = `<b>${m.home.practice}</b>${PRACTICE.map((l) => button(`practice-${l}`, m.levels[l])).join('')}`;
   document.body.classList.toggle('easy', saved.difficulty === 'beginner');
   $<HTMLInputElement>(`who-${saved.difficulty}`).checked = true;
-  const soon = catalog.map((g) => ({ ...g, movements: g.movements.filter((x) => !movements[x.id ?? '']) })).filter((g) => g.movements.length);
-  $('catalog').innerHTML = catalog.flatMap((g) => g.movements.filter((x) => movements[x.id ?? '']).map((x) =>
-    `<label><input type="radio" name="movement" id="movement-${x.id}" value="${x.id}" ${x.id === saved.movement ? 'checked' : ''}><span><b>${x.name}</b><small>${g.maker}</small></span></label>`)).join('')
-    + `<div class="soon"><p>${m.home.soon}</p>${soon.map((g) => `<div role="group" aria-label="${g.maker}"><b>${g.maker}</b>${g.movements.map((x) => `<label><input type="radio" name="movement" disabled><span>${x.name}</span></label>`).join('')}</div>`).join('')}</div>`;
+  $<HTMLSelectElement>('movement').value = spec.id;
   const begun = saved.passed.some((k) => k.startsWith(`${spec.id}/${saved.difficulty}:`));
   $('start').textContent = begun ? fill(m.home.resume, { l: m.levels[resumeAt(saved.difficulty, isPassed)] }) : m.home.start;
   $('step').textContent = fine ? m.fine : m.coarse;
@@ -277,7 +274,7 @@ document.addEventListener('change', (e) => {
   const s = e.target as HTMLSelectElement;
   if (s.id === 'language') { saved.chosenLanguage = language = s.value; hint = ''; save(); paint(); }
   if (s.name === 'difficulty') { saved.difficulty = s.value as Difficulty; save(); start(saved.level); }
-  if (s.name === 'movement') { saved.movement = s.value; spec = movements[s.value]!; save(); view?.setMovement(spec.id); start(saved.level); }
+  if (s.id === 'movement') { saved.movement = s.value; spec = movements[s.value]!; save(); view?.setMovement(spec.id); start(saved.level); }
   if (s.id === 'position') { watch.setPosition(s.value as Position); changed(); }
 });
 document.addEventListener('keydown', (e) => {
@@ -285,6 +282,7 @@ document.addEventListener('keydown', (e) => {
   const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (dir) { e.preventDefault(); turn(lever, dir * (fine ? 0.1 : 1)); }
 });
+$('movement').innerHTML = Object.values(movements).map((x) => `<option value="${x.id}">${x.name}</option>`).join('');
 $('language').innerHTML = Object.entries(languages).map(([k, l]) => `<option value="${k}" ${k === language ? 'selected' : ''}>${l.name}</option>`).join('');
 
 // --- loop --------------------------------------------------------------------

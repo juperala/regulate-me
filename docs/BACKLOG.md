@@ -6,3 +6,5 @@
 4. **Diagnosis level**: magnetised, low amplitude or wrong lift angle.
 5. **Realism**: curb pin gap, and tuning from real timegrapher readings.
 6. **Smaller items**: saved best results, more languages, a licence, automatic publishing.
+
+Other movements considered: ETA 2892-A2 and 7750, Sellita SW300-1 and SW500, Soprod P024 and M100.

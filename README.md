@@ -15,7 +15,7 @@ npm run build && npm run e2e   # browser tests, desktop and phone
 - `src/game/levels.ts`: targets and faults, the place to tune difficulty
 - `src/i18n/`: languages. Copy `en.ts`, translate, list it in `index.ts`
 - `src/scene/`: 3D movement; `src/ui/`: timegrapher display
-- `data/`: movement specifications and measured geometry, and the start screen's movement list (`catalog.json`)
+- `data/`: movement specifications and measured geometry
 - `docs/`: plan, simulation model, movement notes, backlog, open questions
 - `reference/`: manufacturer PDF and photos, excluded from git
 

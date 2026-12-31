@@ -23,8 +23,8 @@ test.afterEach(async ({ page }) => {
 test('start screen: choices shape the game', async ({ page }) => {
   await page.goBack();
   await expect(page.locator('h1')).toHaveText('Regulate Me!');
-  await expect(page.locator('#movement-nh35')).toBeChecked();
-  await expect(page.locator('#catalog input:disabled')).toHaveCount(9);
+  await expect(page.locator('#movement')).toHaveValue('nh35');
+  await expect(page.locator('#movement option')).toHaveText(['TMI / SII NH35A', 'ETA 2824-2', 'Sellita SW200-1']);
   await page.check('#who-enthusiast');
   await page.click('#start');
   await expect(page.locator('#task')).toContainText('Task 1 of 2');
@@ -107,7 +107,7 @@ test('task 1, then task 2, with the buttons', async ({ page }) => {
 
 for (const [id, name] of [['eta2824-2', 'ETA 2824-2'], ['sw200-1', 'Sellita SW200-1']] as const) test(`${name}: own model, texts, direction and progress`, async ({ page }) => {
   await page.click('#menu');
-  await page.check(`#movement-${id}`);
+  await page.selectOption('#movement', id);
   await expect(page.locator('#home .note')).toContainText(name);
   await page.click('#start');
   await page.click('#tutorial-next');
@@ -129,9 +129,9 @@ for (const [id, name] of [['eta2824-2', 'ETA 2824-2'], ['sw200-1', 'Sellita SW20
   expect((await settle(page)).rate).toBeGreaterThan(before.rate + 15);
   await page.reload();
   await page.click('#menu');
-  await expect(page.locator(`#movement-${id}`)).toBeChecked();
+  await expect(page.locator('#movement')).toHaveValue(id);
   await expect(page.locator('#start')).toHaveText('Continue: Correct the rate');
-  await page.check('#movement-nh35');
+  await page.selectOption('#movement', 'nh35');
   await expect(page.locator('#start')).toHaveText('Start'); // progress is kept per movement
 });
 

@@ -12,7 +12,7 @@ export const en = {
     who: 'How well do you know watches?',
     beginner: 'I am new to this. Explain each step, give hints and show when a target is met.',
     enthusiast: 'I know the basics. Tighter targets, no hints, and watches that need checking first.',
-    movement: 'Choose a movement', soon: 'Coming soon',
+    movement: 'Choose a movement',
     practice: 'Or practise', start: 'Start', resume: 'Continue: {l}', menu: 'Start screen',
   },
   language: 'Language',
