@@ -8,10 +8,11 @@ import { buildEta2824 } from './eta2824';
 import { createStudio } from './materials';
 import type { MovementModel } from './model';
 import { buildNh35 } from './nh35';
+import { buildSw200 } from './sw200';
 
 export type Lever = 'regulator' | 'stud';
 export type Shot = 'close' | 'whole' | 'home';
-const builders: Record<string, () => MovementModel> = { nh35: buildNh35, 'eta2824-2': buildEta2824 };
+const builders: Record<string, () => MovementModel> = { nh35: buildNh35, 'eta2824-2': buildEta2824, 'sw200-1': buildSw200 };
 
 /** Draws the movement and turns drags into lever movements. Holds no watch state of its own. */
 export class MovementView {

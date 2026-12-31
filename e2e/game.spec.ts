@@ -24,7 +24,7 @@ test('start screen: choices shape the game', async ({ page }) => {
   await page.goBack();
   await expect(page.locator('h1')).toHaveText('Regulate Me!');
   await expect(page.locator('#movement-nh35')).toBeChecked();
-  await expect(page.locator('#catalog input:disabled')).toHaveCount(10);
+  await expect(page.locator('#catalog input:disabled')).toHaveCount(9);
   await page.check('#who-enthusiast');
   await page.click('#start');
   await expect(page.locator('#task')).toContainText('Task 1 of 2');
@@ -105,10 +105,10 @@ test('task 1, then task 2, with the buttons', async ({ page }) => {
   await expect(page.locator('#next-level')).toHaveText('Next: Free bench');
 });
 
-test('ETA 2824-2: own model, texts, direction and progress', async ({ page }) => {
+for (const [id, name] of [['eta2824-2', 'ETA 2824-2'], ['sw200-1', 'Sellita SW200-1']] as const) test(`${name}: own model, texts, direction and progress`, async ({ page }) => {
   await page.click('#menu');
-  await page.check('#movement-eta2824-2');
-  await expect(page.locator('#home .note')).toContainText('ETA 2824-2');
+  await page.check(`#movement-${id}`);
+  await expect(page.locator('#home .note')).toContainText(name);
   await page.click('#start');
   await page.click('#tutorial-next');
   await expect(page.locator('#task')).toContainText('fork');
@@ -129,7 +129,7 @@ test('ETA 2824-2: own model, texts, direction and progress', async ({ page }) =>
   expect((await settle(page)).rate).toBeGreaterThan(before.rate + 15);
   await page.reload();
   await page.click('#menu');
-  await expect(page.locator('#movement-eta2824-2')).toBeChecked();
+  await expect(page.locator(`#movement-${id}`)).toBeChecked();
   await expect(page.locator('#start')).toHaveText('Continue: Correct the rate');
   await page.check('#movement-nh35');
   await expect(page.locator('#start')).toHaveText('Start'); // progress is kept per movement

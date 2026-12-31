@@ -1,6 +1,6 @@
 # Regulate Me!
 
-A browser game for learning to regulate mechanical watches, with the NH35A and the ETA 2824-2. Read the timegrapher, move the regulator and stud support on a 3D movement, and hand over a well-regulated watch.
+A browser game for learning to regulate mechanical watches, with the NH35A, ETA 2824-2 and Sellita SW200-1. Read the timegrapher, move the regulator and stud support on a 3D movement, and hand over a well-regulated watch.
 
 Playable now: levels 1-3 and a free bench, beginner and enthusiast, English and Finnish.
 

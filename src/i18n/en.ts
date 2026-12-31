@@ -1,3 +1,9 @@
+/** For movements regulated with a fork and an adjustment screw. */
+const etachron = {
+  regulatorText: 'Two small pins hold the hairspring near its outer end. The polished fork turns them, and the screw between its prongs places it finely. Towards + the working part of the spring gets shorter and the watch gains. Towards − it gets longer and the watch loses.',
+  dragHint: 'Drag the fork or the stud block in the picture, or use the arrows.',
+};
+
 export const en = {
   title: 'Regulate Me!',
   home: {
@@ -24,10 +30,8 @@ export const en = {
   dragHint: 'Drag a brass tip in the picture, or use the arrows.',
   /** Wording for one movement, where its parts look or work differently. */
   own: {
-    'eta2824-2': {
-      regulatorText: 'Two small pins hold the hairspring near its outer end. The polished fork turns them, and the screw between its prongs places it finely. Towards + the working part of the spring gets shorter and the watch gains. Towards − it gets longer and the watch loses.',
-      dragHint: 'Drag the fork or the stud block in the picture, or use the arrows.',
-    },
+    'eta2824-2': etachron,
+    'sw200-1': etachron,
   },
   device: { lift: 'Lift angle', period: 'Period', hold: 'Hold', run: 'Run', clear: 'Clear', reading: 'Timegrapher reading', waiting: 'measuring' },
   wind: 'Wind fully', demag: 'Demagnetise', wound: 'Wound', position: 'Position',

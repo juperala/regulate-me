@@ -1,5 +1,11 @@
 import type { Messages } from './en';
 
+/** For movements regulated with a fork and an adjustment screw. */
+const etachron = {
+  regulatorText: 'Kaksi pientä tappia pitelee spiraalia lähellä sen ulkopäätä. Kiillotettu haarukka kääntää tappeja, ja haarojen välissä oleva ruuvi siirtää haarukkaa tarkasti. Kohti plussaa spiraalin toimiva osa lyhenee ja kello edistää. Kohti miinusta se pitenee ja kello jätättää.',
+  dragHint: 'Vedä kuvassa haarukkaa tai spiraalin pidintä tai käytä nuolia.',
+};
+
 export const fi: Messages = {
   title: 'Regulate Me!',
   home: {
@@ -25,10 +31,8 @@ export const fi: Messages = {
   fine: 'Hieno 0,1°', coarse: 'Karkea 1°', step: 'Askeleen koko',
   dragHint: 'Vedä kuvassa messinkistä kärkeä tai käytä nuolia.',
   own: {
-    'eta2824-2': {
-      regulatorText: 'Kaksi pientä tappia pitelee spiraalia lähellä sen ulkopäätä. Kiillotettu haarukka kääntää tappeja, ja haarojen välissä oleva ruuvi siirtää haarukkaa tarkasti. Kohti plussaa spiraalin toimiva osa lyhenee ja kello edistää. Kohti miinusta se pitenee ja kello jätättää.',
-      dragHint: 'Vedä kuvassa haarukkaa tai spiraalin pidintä tai käytä nuolia.',
-    },
+    'eta2824-2': etachron,
+    'sw200-1': etachron,
   },
   device: { lift: 'Nosto\u00adkulma', period: 'Jakso', hold: 'Pysäytä', run: 'Jatka', clear: 'Tyhjennä', reading: 'Ajastuslaitteen lukema', waiting: 'mittaus kesken' },
   wind: 'Vedä täyteen', demag: 'Poista magneettisuus', wound: 'Veto', position: 'Asento',

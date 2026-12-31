@@ -1,0 +1,78 @@
+{
+  "source": "Sellita SW200-1 technical document rev. 07, cover picture; measured by tools/measure_sw200_picture.py",
+  "units": "mm; degrees counter-clockwise from +x",
+  "frame": "origin = movement centre, movement-side view, stem at +x (as in the picture)",
+  "accuracy": "about 0.1 mm for visible parts",
+  "parts": {
+    "balance": {
+      "x": 0.38,
+      "y": -6.57
+    },
+    "balanceBridgeScrew": {
+      "x": 8.13,
+      "y": -6.4
+    },
+    "trainScrewRight": {
+      "x": 7.68,
+      "y": -4.31
+    },
+    "trainScrewLeft": {
+      "x": -7.13,
+      "y": -6.15
+    },
+    "autoScrewLeft": {
+      "x": -7.44,
+      "y": -0.8
+    },
+    "autoScrewRight": {
+      "x": 4.48,
+      "y": -3.27
+    },
+    "autoPin": {
+      "x": -6.43,
+      "y": -2.05
+    },
+    "reverserUpper": {
+      "x": -4.62,
+      "y": 0.98
+    },
+    "reverserLower": {
+      "x": -3.09,
+      "y": -3.3
+    },
+    "dialScrewPocket": {
+      "x": -10.71,
+      "y": -5.7
+    }
+  },
+  "steadyPins": {
+    "sideBridge": {
+      "x": -8.59,
+      "y": -7.61
+    },
+    "autoBridge": {
+      "x": -5.35,
+      "y": -5.39
+    },
+    "stemSide": {
+      "x": 11.09,
+      "y": -2.89
+    },
+    "cockFoot": {
+      "x": 7.26,
+      "y": -8.86
+    }
+  },
+  "regulatingOrgan": {
+    "note": "Angles are about the balance centre.",
+    "studArmAngle": 213.1,
+    "studRadius": 2.99,
+    "regulatorArmAngle": 162,
+    "regulatorArmNote": "Mostly hidden under the automatic bridge. Estimated from its visible corner and the exploded views on pages 14 and 17.",
+    "curbPinRadiusApprox": 2.7,
+    "curbPinNote": "Estimated: hidden in the picture.",
+    "forkAngle": 0,
+    "eccentricScrewRadius": 4.73,
+    "identification": "Exploded view, page 17: 24-2 stud support, 24-3 regulator head, 24-4 regulator pointer, 24-5 regulator corrector."
+  }
+}

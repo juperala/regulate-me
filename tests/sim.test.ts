@@ -44,6 +44,7 @@ describe('levers', () => {
   it('faster is the way the pins move off the stud, whichever side they are on', () => {
     expect(nh35.fasterDirection).toBe(1);
     const eta = movements['eta2824-2']!;
+    expect(movements['sw200-1']!.fasterDirection).toBe(-1);
     expect(eta.fasterDirection).toBe(-1);
     const w = new Watch(eta, {}, 1);
     w.moveRegulator(-1);

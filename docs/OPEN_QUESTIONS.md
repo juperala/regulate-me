@@ -10,7 +10,7 @@
 | Which phone is the performance target? | Milestone 3 | Not set |
 | Where will it be hosted, and will the repo be public? | Milestone 5 | GitHub; GitHub Pages workflow ready |
 | Does the timegrapher look like a Weishi 1000? | Tuning | Built from the manual and memory, not from a photo |
-| 2824-2: does the regulator stay put when the stud support is moved? | Tuning | Yes, held by the adjustment screw. `regulatorFollowsStud` in `data/eta2824-2.json` |
+| 2824-2 and SW200-1: does the regulator stay put when the stud support is moved? | Tuning | Yes, held by the adjustment screw. `regulatorFollowsStud` in both data files |
 | 2824-2: rate tolerance, beat error limit and test positions by grade | Later levels | Not used yet; positions borrowed from Sellita's SW200-1 document |
 
 Useful readings for tuning: rate, amplitude and beat error in dial up, 9 up and 6 up, fully wound and after 24 hours. Best of all, the rate before and after a small regulator move, with a photo of each position.
