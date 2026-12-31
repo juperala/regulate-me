@@ -45,7 +45,7 @@ export const fi: Messages = {
   },
   briefEnthusiast: 'Kello on maannut laatikossa. Tarkista laitteen asetukset ja kello, ennen kuin kosket säätöihin.',
   tutorial: {
-    stepOf: 'Vaihe {n}/{m}', back: 'Takaisin', next: 'Seuraava', finish: 'Selvä',
+    stepOf: 'Vaihe {n}/{m}', back: 'Takaisin', next: 'Seuraava', finish: 'Selvä', tryIt: 'Kokeile',
     steps: [
       { title: 'Liipotin pitää ajan', text: 'Suuri pyörä tekee {n} heilahdusta sekunnissa, aina vuorotellen eri suuntiin. Tässä liike on hidastettu. Vipujen alla oleva ohut spiraali vetää pyörän joka kerta takaisin. Molemmat vivut vaikuttavat spiraaliin.', task: '' },
       { title: 'Säädin: nopeammin tai hitaammin', text: 'Messinkisen kärjen alla on kaksi pientä tappia, joiden välissä spiraali kulkee. Kohti plussaa spiraalin toimiva osa lyhenee ja kello edistää. Kohti miinusta se pitenee ja kello jätättää.', task: 'Kokeile: siirrä säädintä vähintään 2° ja katso, miten viiva kallistuu.' },
@@ -53,6 +53,9 @@ export const fi: Messages = {
       { title: 'Ensin pidin, lopuksi säädin', text: 'Kun pidintä siirtää, myös käynti muuttuu. Korjaa siksi ensin lyöntivirhe ja vasta sitten käynti. Lähesty tavoitetta karkein askelin ja viimeistele hienoilla.', task: '' },
     ],
   },
+  task: 'Tehtävä', goal: 'Tavoite', readGoal: 'Tunnista vähintään {n} kelloa {m}:stä.',
+  doneWhen: 'Tehtävä on suoritettu, kun lukemat pysyvät tavoitteissa {n} sekuntia.',
+  goalRateShort: 'Käynti ±{n} s/vrk', goalBeatShort: 'Lyöntivirhe ≤ {n} ms',
   goals: 'Tavoitteet', goalRate: 'Käynti enintään ±{n} s/vrk', goalBeat: 'Lyöntivirhe enintään {n} ms',
   judgedAt: 'Arvioidaan täydellä vedolla, taulu ylös.',
   next: 'Seuraava kello', nextLevel: 'Seuraavaksi: {l}', taskOf: 'Tehtävä {n}/{m}', again: 'Uusi kello', hint: 'Vihje',

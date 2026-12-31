@@ -44,7 +44,7 @@ export const en = {
   },
   briefEnthusiast: 'The watch has been lying in a drawer. Check the instrument settings and the watch before you touch a lever.',
   tutorial: {
-    stepOf: 'Step {n} of {m}', back: 'Back', next: 'Next', finish: 'Got it',
+    stepOf: 'Step {n} of {m}', back: 'Back', next: 'Next', finish: 'Got it', tryIt: 'Try it',
     steps: [
       { title: 'The balance keeps time', text: 'The large wheel makes {n} swings a second, each one opposite to the last. Here it is slowed down. The thin hairspring under the levers pulls it back each time. Both levers act on that spring.', task: '' },
       { title: 'Regulator: fast or slow', text: 'Two small pins under its brass tip hold the hairspring. Towards + the working part of the spring gets shorter and the watch gains. Towards − it gets longer and the watch loses.', task: 'Try it: move the regulator at least 2° and watch the trace tilt.' },
@@ -52,6 +52,9 @@ export const en = {
       { title: 'Stud first, regulator last', text: 'Moving the stud support also disturbs the rate. Correct beat error first, then the rate. Use coarse steps to get close and fine steps to finish.', task: '' },
     ],
   },
+  task: 'Task', goal: 'Target', readGoal: 'Name at least {n} of {m} correctly.',
+  doneWhen: 'The task is complete once the readings stay within these targets for {n} seconds.',
+  goalRateShort: 'Rate ±{n} s/d', goalBeatShort: 'Beat error ≤ {n} ms',
   goals: 'Targets', goalRate: 'Rate within ±{n} s/d', goalBeat: 'Beat error at most {n} ms',
   judgedAt: 'Judged fully wound, dial up.',
   next: 'Next watch', nextLevel: 'Next: {l}', taskOf: 'Task {n} of {m}', again: 'Another watch', hint: 'Hint',
