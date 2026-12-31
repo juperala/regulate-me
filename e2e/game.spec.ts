@@ -123,7 +123,7 @@ for (const [id, name] of [['eta2824-2', 'ETA 2824-2'], ['sw200-1', 'Sellita SW20
   // Drag the fork, right of the jewel, downwards: towards +
   const box = (await page.locator('#scene').boundingBox())!;
   const size = Math.min(box.width / 12.5, box.height / 11.5);
-  const x = box.x + box.width / 2 + 3.1 * size, y = box.y + box.height / 2;
+  const x = box.x + box.width / 2 + 3.1 * size, y = box.y + box.height * 0.4; // the close-up sits a tenth above the middle
   await page.mouse.move(x, y); await page.mouse.down();
   await page.mouse.move(x, y + 40, { steps: 5 }); await page.mouse.up();
   expect((await settle(page)).rate).toBeGreaterThan(before.rate + 15);
@@ -142,7 +142,7 @@ test('dragging the regulator tip changes the rate; Finnish works', async ({ page
   const box = (await page.locator('#scene').boundingBox())!;
   // The tip sits below and right of the jewel.
   const size = Math.min(box.width / 12.5, box.height / 11.5);
-  const x = box.x + box.width / 2 + 2.6 * size, y = box.y + box.height / 2 + 1.7 * size;
+  const x = box.x + box.width / 2 + 2.6 * size, y = box.y + box.height * 0.4 + 1.7 * size;
   await page.mouse.move(x, y); await page.mouse.down();
   await page.mouse.move(x + 30, y - 40, { steps: 5 }); await page.mouse.up();
   expect((await settle(page)).rate).toBeGreaterThan(before.rate + 15);

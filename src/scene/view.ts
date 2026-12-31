@@ -14,6 +14,9 @@ export type Lever = 'regulator' | 'stud';
 export type Shot = 'close' | 'whole' | 'home';
 const builders: Record<string, () => MovementModel> = { nh35: buildNh35, 'eta2824-2': buildEta2824, 'sw200-1': buildSw200 };
 
+/** How far the close-up sits above the middle, as a share of the picture's height: the lever buttons cover the bottom. */
+const CLOSE_LIFT = 0.1;
+
 /** Draws the movement and turns drags into lever movements. Holds no watch state of its own. */
 export class MovementView {
   private renderer: THREE.WebGLRenderer;
@@ -122,7 +125,8 @@ export class MovementView {
     const aspect = this.camera.aspect;
     const fit = (w: number, h: number) => Math.max(h, w / aspect) / (2 * Math.tan((this.camera.fov / 2) * (Math.PI / 180)));
     if (shot === 'close') {
-      const target = new THREE.Vector3(x, y, 2), d = fit(12.5, 11.5);
+      const d = fit(12.5, 11.5), height = 2 * d * Math.tan((this.camera.fov / 2) * (Math.PI / 180));
+      const target = new THREE.Vector3(x, y - height * CLOSE_LIFT, 2);
       return [new THREE.Vector3(target.x + d * 0.06, target.y - d * 0.34, 2 + d * 0.94), target];
     }
     if (shot === 'home') {
