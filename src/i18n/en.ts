@@ -22,6 +22,13 @@ export const en = {
   plus: '+', minus: '−', faster: '+ faster', slower: '− slower', left: 'tip left', right: 'tip right',
   fine: 'Fine 0.1°', coarse: 'Coarse 1°', step: 'Step size',
   dragHint: 'Drag a brass tip in the picture, or use the arrows.',
+  /** Wording for one movement, where its parts look or work differently. */
+  own: {
+    'eta2824-2': {
+      regulatorText: 'Two small pins hold the hairspring near its outer end. The polished fork turns them, and the screw between its prongs places it finely. Towards + the working part of the spring gets shorter and the watch gains. Towards − it gets longer and the watch loses.',
+      dragHint: 'Drag the fork or the stud block in the picture, or use the arrows.',
+    },
+  },
   device: { lift: 'Lift angle', period: 'Period', hold: 'Hold', run: 'Run', clear: 'Clear', reading: 'Timegrapher reading', waiting: 'measuring' },
   wind: 'Wind fully', demag: 'Demagnetise', wound: 'Wound', position: 'Position',
   positions: { dialUp: 'Dial up', '9up': '9 up', '6up': '6 up' },
@@ -38,7 +45,7 @@ export const en = {
       { title: 'The balance keeps time', text: 'The large wheel makes {n} swings a second, each one opposite to the last. Here it is slowed down. The thin hairspring under the levers pulls it back each time. Both levers act on that spring.', task: '' },
       { title: 'Regulator: fast or slow', text: 'Two small pins under its brass tip hold the hairspring. Towards + the working part of the spring gets shorter and the watch gains. Towards − it gets longer and the watch loses.', task: 'Try it: move the regulator at least 2° and watch the trace tilt.' },
       { title: 'Stud support: even beats', text: 'It holds the outer end of the hairspring, and so decides where the balance rests. If that is off centre, tick and tock are uneven. This is beat error, and the trace splits into two lines.', task: 'Try it: move the stud support at least 3° and watch the line split.' },
-      { title: 'Stud first, regulator last', text: 'The stud support drags the regulator along, so it also disturbs the rate. Correct beat error first, then the rate. Use coarse steps to get close and fine steps to finish.', task: '' },
+      { title: 'Stud first, regulator last', text: 'Moving the stud support also disturbs the rate. Correct beat error first, then the rate. Use coarse steps to get close and fine steps to finish.', task: '' },
     ],
   },
   goals: 'Targets', goalRate: 'Rate within ±{n} s/d', goalBeat: 'Beat error at most {n} ms',
@@ -82,6 +89,6 @@ export const en = {
     read: 'Climbing line: fast. Falling line: slow. Two lines: beat error. Level line with amplitude under {n}°: low amplitude.',
   },
   noWebgl: 'Your browser could not start the 3D view. The timegrapher and the lever buttons still work.',
-  note: 'Training model with estimated values. A real NH35 will respond somewhat differently.',
+  note: 'Training model with estimated values. A real {m} will respond somewhat differently.',
 };
 export type Messages = typeof en;

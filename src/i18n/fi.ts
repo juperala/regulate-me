@@ -24,6 +24,12 @@ export const fi: Messages = {
   plus: '+', minus: '−', faster: '+ nopeampi', slower: '− hitaampi', left: 'vasemmalle', right: 'oikealle',
   fine: 'Hieno 0,1°', coarse: 'Karkea 1°', step: 'Askeleen koko',
   dragHint: 'Vedä kuvassa messinkistä kärkeä tai käytä nuolia.',
+  own: {
+    'eta2824-2': {
+      regulatorText: 'Kaksi pientä tappia pitelee spiraalia lähellä sen ulkopäätä. Kiillotettu haarukka kääntää tappeja, ja haarojen välissä oleva ruuvi siirtää haarukkaa tarkasti. Kohti plussaa spiraalin toimiva osa lyhenee ja kello edistää. Kohti miinusta se pitenee ja kello jätättää.',
+      dragHint: 'Vedä kuvassa haarukkaa tai spiraalin pidintä tai käytä nuolia.',
+    },
+  },
   device: { lift: 'Nosto\u00adkulma', period: 'Jakso', hold: 'Pysäytä', run: 'Jatka', clear: 'Tyhjennä', reading: 'Ajastuslaitteen lukema', waiting: 'mittaus kesken' },
   wind: 'Vedä täyteen', demag: 'Poista magneettisuus', wound: 'Veto', position: 'Asento',
   positions: { dialUp: 'Taulu ylös', '9up': '9 ylös', '6up': '6 ylös' },
@@ -40,7 +46,7 @@ export const fi: Messages = {
       { title: 'Liipotin pitää ajan', text: 'Suuri pyörä tekee {n} heilahdusta sekunnissa, aina vuorotellen eri suuntiin. Tässä liike on hidastettu. Vipujen alla oleva ohut spiraali vetää pyörän joka kerta takaisin. Molemmat vivut vaikuttavat spiraaliin.', task: '' },
       { title: 'Säädin: nopeammin tai hitaammin', text: 'Messinkisen kärjen alla on kaksi pientä tappia, joiden välissä spiraali kulkee. Kohti plussaa spiraalin toimiva osa lyhenee ja kello edistää. Kohti miinusta se pitenee ja kello jätättää.', task: 'Kokeile: siirrä säädintä vähintään 2° ja katso, miten viiva kallistuu.' },
       { title: 'Spiraalin pidin: tasainen lyönti', text: 'Pidin kannattelee spiraalin ulkopäätä ja määrää siten, missä asennossa liipotin lepää. Jos asento ei ole keskellä, tik ja tak ovat epätasaiset. Tämä on lyöntivirhe, ja viiva jakautuu kahdeksi.', task: 'Kokeile: siirrä pidintä vähintään 3° ja katso, miten viiva jakautuu.' },
-      { title: 'Ensin pidin, lopuksi säädin', text: 'Pidin vie säädintä mukanaan, joten myös käynti muuttuu. Korjaa siksi ensin lyöntivirhe ja vasta sitten käynti. Lähesty tavoitetta karkein askelin ja viimeistele hienoilla.', task: '' },
+      { title: 'Ensin pidin, lopuksi säädin', text: 'Kun pidintä siirtää, myös käynti muuttuu. Korjaa siksi ensin lyöntivirhe ja vasta sitten käynti. Lähesty tavoitetta karkein askelin ja viimeistele hienoilla.', task: '' },
     ],
   },
   goals: 'Tavoitteet', goalRate: 'Käynti enintään ±{n} s/vrk', goalBeat: 'Lyöntivirhe enintään {n} ms',
@@ -62,7 +68,7 @@ export const fi: Messages = {
   result: 'Täydellä vedolla, taulu ylös: {rate} s/vrk, lyöntivirhe {beat} ms.',
   why: {
     rate: 'Kun säädin siirtyy poispäin spiraalin pitimestä, spiraalin toimiva osa lyhenee. Lyhyempi spiraali saa liipottimen heilahtamaan nopeammin.',
-    beat: 'Pidin kannattelee spiraalin ulkopäätä. Kun pidintä kääntää, liipottimen lepoasento kääntyy. Keskitetty lepoasento tasaa tikin ja takin välit. Säädin ei seurannut pidintä aivan koko matkaa, joten myös spiraalin toimiva pituus muuttui.',
+    beat: 'Pidin kannattelee spiraalin ulkopäätä. Kun pidintä kääntää, liipottimen lepoasento kääntyy. Keskitetty lepoasento tasaa tikin ja takin välit. Säädin ei seurannut pidintä koko matkaa, joten myös spiraalin toimiva pituus muuttui.',
     bench: 'Poistit ensin syyn ja säädit vasta lopuksi.',
   },
   failWhy: {
@@ -84,5 +90,5 @@ export const fi: Messages = {
     read: 'Nouseva viiva: edistää. Laskeva viiva: jätättää. Kaksi viivaa: lyöntivirhe. Vaakasuora viiva ja amplitudi alle {n}°: matala amplitudi.',
   },
   noWebgl: 'Selain ei pystynyt käynnistämään 3D-näkymää. Ajastuslaite ja säätöpainikkeet toimivat silti.',
-  note: 'Harjoitusmalli, jonka arvot ovat arvioita. Oikea NH35 reagoi jonkin verran eri tavalla.',
+  note: 'Harjoitusmalli, jonka arvot ovat arvioita. Oikea {m} reagoi jonkin verran eri tavalla.',
 };

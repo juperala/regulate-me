@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import data from '../../data/nh35.geometry.json';
 import { Hairspring } from './hairspring';
-import { createMaterials, type Materials } from './materials';
+import { createMaterials } from './materials';
 import type { MovementModel } from './model';
+import { BlurredSpokes, hubText, jewel, screw } from './parts';
 import { D, disc, gear, hole, lever, outline, plate, solid, type Corner } from './shapes';
 
 // Positions come from measured data. Outlines are our own simplified shapes, and all heights
@@ -24,55 +25,6 @@ const BALANCE_BRIDGE: Corner[] = [
   [-8.7, 1.4, 0.7], [-10.3, 0.2, 0.7], [-10.4, -3.6, 2.4], [-9.4, -6.8, 2], [-7.6, -8.9, 1.4], [-4.8, -9.2, 1.4], [-2.4, -8.9, 0.6],
   [-0.9, -8.7, 1.2], [0.7, -7.6, 1.2], [0.7, -5.9, 1.2], [-0.7, -3.7, 0.9], [-2.2, -3.4, 1.4], [-4.8, -3.9, 1.4], [-7.6, -2.2, 1.6], [-8.3, -0.4, 1],
 ];
-
-function screw(m: Materials, r: number, x: number, y: number, z: number, turn: number): THREE.Group {
-  const g = new THREE.Group();
-  const a = Math.asin(0.13); // two halves with the slot between them
-  for (const half of [0, Math.PI]) {
-    const s = new THREE.Shape();
-    s.absarc(0, 0, r, half + a, half + Math.PI - a, false);
-    s.closePath();
-    g.add(new THREE.Mesh(solid(s, 0, 0.3, 0.05), m.polished));
-  }
-  g.add(new THREE.Mesh(solid(disc(r * 0.95), 0, 0.12, 0), m.engraving));
-  const sink = new THREE.Mesh(new THREE.RingGeometry(r, r * 1.16, 40), m.dark);
-  sink.position.z = 0.012;
-  g.add(sink);
-  g.position.set(x, y, z);
-  g.rotation.z = turn;
-  return g;
-}
-function jewel(m: Materials, r: number, x: number, y: number, z: number): THREE.Group {
-  const g = new THREE.Group();
-  g.add(new THREE.Mesh(new THREE.TorusGeometry(r * 1.12, r * 0.14, 10, 36), m.polished));
-  const stone = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 28, 14), m.ruby);
-  stone.scale.z = 0.22;
-  g.add(stone);
-  const pivot = new THREE.Mesh(new THREE.SphereGeometry(r * 0.24, 14, 8), m.dark);
-  pivot.position.z = r * 0.2;
-  g.add(pivot);
-  g.position.set(x, y, z);
-  return g;
-}
-/** Text around the rotor hub. Calibre and jewel count only: no maker's name or logo. */
-function hubText(): THREE.Mesh {
-  const c = document.createElement('canvas');
-  c.width = c.height = 1024;
-  const g = c.getContext('2d')!;
-  g.translate(512, 512);
-  g.font = '600 74px "Saira Semi Condensed", sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#3b3a37';
-  const ring = (text: string, mid: number) => {
-    const step = 0.133;
-    [...text].forEach((ch, i) => {
-      g.save(); g.rotate(mid + (i - (text.length - 1) / 2) * step); g.translate(0, -408); g.fillText(ch, 0, 0); g.restore();
-    });
-  };
-  ring('NH35A', 0); ring('TWENTY-FOUR JEWELS', Math.PI);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return new THREE.Mesh(new THREE.PlaneGeometry(10.4, 10.4), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 }));
-}
 
 export function buildNh35(): MovementModel {
   const m = createMaterials();
@@ -149,17 +101,13 @@ export function buildNh35(): MovementModel {
   const spokes = new THREE.Shape();
   outline([[-4.2, -0.3, 0], [-1, -0.34, 0.5], [0, -0.8, 0.8], [1, -0.34, 0.5], [4.2, -0.3, 0], [4.2, 0.3, 0], [1, 0.34, 0.5], [0, 0.8, 0.8], [-1, 0.34, 0.5], [-4.2, 0.3, 0]], spokes);
   const spokeGeometry = solid(spokes, 0.72, 0.98, 0.05);
-  const GHOSTS = 26;
-  const spokeMaterial = m.balance.clone();
-  spokeMaterial.transparent = true;
-  const ghosts = new THREE.InstancedMesh(spokeGeometry, spokeMaterial, GHOSTS);
-  ghosts.frustumCulled = false;
-  wheel.add(ghosts);
+  const blurred = new BlurredSpokes(spokeGeometry, m.balance);
+  wheel.add(blurred);
   add(new THREE.CylinderGeometry(0.42, 0.42, 0.9, 32), m.brass, organ, 0, 0, 1.3).rotation.x = Math.PI / 2;
   // Escape wheel and pallet hints under the balance
   add(solid(gear(1.9, 34, 0.24, 1.35), -0.2, 0, 0.02, 6), m.gilt, root, 0.3, -2.7);
 
-  const spring = new Hairspring(m.hairspring, { inner: 0.55, outer: REG.curbPinRadiusApprox, turns: 11, end: (REG.studArmAngle - 4) * D, height: 0.17 });
+  const spring = new Hairspring(m.hairspring, { inner: 0.55, outer: REG.curbPinRadiusApprox, turns: 11, end: (REG.studArmAngle - 4) * D, winding: -1, height: 0.17 });
   spring.position.z = 1.42;
   organ.add(spring);
 
@@ -234,7 +182,7 @@ export function buildNh35(): MovementModel {
   for (let i = 0; i < 7; i++) add(new THREE.SphereGeometry(0.2, 18, 12), m.polished, rotor, Math.cos(i * 0.8976) * 2.18, Math.sin(i * 0.8976) * 2.18, 3.26);
   const hub = screw(m, 1.95, 0, 0, 3.12, 1.05); rotor.add(hub);
   const pin = jewel(m, 0.3, 0, 0, 3.46); (pin.children[1] as THREE.Mesh).material = m.brass; rotor.add(pin);
-  const text = hubText(); text.position.z = 3.425; text.scale.setScalar(0.96); rotor.add(text);
+  const text = hubText('NH35A', 'TWENTY-FOUR JEWELS'); text.position.z = 3.425; text.scale.setScalar(0.96); rotor.add(text);
   root.add(rotor);
   // What the rotor leaves behind when it is off
   add(solid(disc(1.95, 0.8), 2.7, 2.98, 0.06), m.polished);
@@ -254,22 +202,16 @@ export function buildNh35(): MovementModel {
   root.traverse((o) => {
     if (o instanceof THREE.Mesh && !handles.includes(o) && o !== text && !Object.values(rings).includes(o)) { o.castShadow = o.receiveShadow = true; }
   });
-  ghosts.castShadow = false;
+  blurred.castShadow = false;
   // These are not solid surfaces, so they must not darken what is around them
-  for (const o of [ghosts, text, ...Object.values(rings)]) o.userData.noContactShade = true;
+  for (const o of [blurred, text, ...Object.values(rings)]) o.userData.noContactShade = true;
 
-  const matrix = new THREE.Matrix4();
   return {
     root, rotor, handles,
     balance: { x: BAL.x, y: BAL.y, tipRadius: tip, regulatorAngle: REG.regulatorArmAngle, studAngle: REG.studArmAngle },
+    focus: { x: BAL.x - 0.2, y: BAL.y - 0.1 },
     pose(p) {
-      const blur = Math.min(90, Math.abs(p.blur));
-      const n = Math.max(1, Math.min(GHOSTS, Math.round(blur / 3.5)));
-      ghosts.count = n;
-      for (let i = 0; i < n; i++) ghosts.setMatrixAt(i, matrix.makeRotationZ((p.balance - (n > 1 ? (i / (n - 1) - 0.5) * blur : 0)) * D));
-      ghosts.instanceMatrix.needsUpdate = true;
-      spokeMaterial.opacity = n === 1 ? 1 : Math.max(0.07, 1.6 / n);
-      spokeMaterial.depthWrite = n === 1;
+      blurred.pose(p.balance, p.blur);
       spring.pose(p.balance * D, p.stud * D);
       regulator.rotation.z = p.regulator * D;
       stud.rotation.z = p.stud * D;

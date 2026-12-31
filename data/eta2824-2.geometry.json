@@ -1,0 +1,60 @@
+{
+  "source": "Photo supplied by the owner of an ETA 2824-2, movement side; measured by tools/measure_2824_photo.py",
+  "units": "mm; degrees counter-clockwise from +x",
+  "frame": "origin = movement centre, movement-side view, stem at +x (as in the photo)",
+  "accuracy": "about 0.3 mm: single photo, slight tilt, estimated part heights",
+  "parts": {
+    "balance": {
+      "x": 0.43,
+      "y": -6.64
+    },
+    "balanceBridgeScrew": {
+      "x": 8.38,
+      "y": -6.43
+    },
+    "trainScrewRight": {
+      "x": 7.97,
+      "y": -4.41
+    },
+    "trainScrewLeft": {
+      "x": -7.23,
+      "y": -6.25
+    },
+    "autoScrewLeft": {
+      "x": -7.61,
+      "y": -0.71
+    },
+    "autoScrewRight": {
+      "x": 4.95,
+      "y": -3.0
+    },
+    "autoPin": {
+      "x": -6.44,
+      "y": -2.09
+    },
+    "reverserUpper": {
+      "x": -4.62,
+      "y": 0.98
+    },
+    "reverserLower": {
+      "x": -3.24,
+      "y": -3.27
+    },
+    "dialScrewPocket": {
+      "x": -10.79,
+      "y": -5.71
+    }
+  },
+  "regulatingOrgan": {
+    "note": "Angles are about the balance centre.",
+    "studArmAngle": 209.1,
+    "studRadius": 2.95,
+    "regulatorArmAngle": 162,
+    "regulatorArmNote": "Mostly hidden under the automatic bridge. Estimated from the visible edge of the arm and the exploded view in Sellita's SW200-1 document.",
+    "curbPinRadiusApprox": 2.7,
+    "curbPinNote": "Estimated: hidden in the photo.",
+    "forkAngle": 0,
+    "eccentricScrewRadius": 4.8,
+    "identification": "Stud: the hairspring runs into it. Direction: clockwise takes the pins away from the stud and the fork towards the engraved +."
+  }
+}

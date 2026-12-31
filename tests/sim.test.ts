@@ -41,6 +41,20 @@ describe('levers', () => {
     expect(w.regulatorDeg).toBeCloseTo(-4.8, 6);
     expect(w.truth().rate).toBeCloseTo(1.2 * 17.72, 1);
   });
+  it('faster is the way the pins move off the stud, whichever side they are on', () => {
+    expect(nh35.fasterDirection).toBe(1);
+    const eta = movements['eta2824-2']!;
+    expect(eta.fasterDirection).toBe(-1);
+    const w = new Watch(eta, {}, 1);
+    w.moveRegulator(-1);
+    expect(w.truth().rate).toBeCloseTo(f.regulatorSensitivity(eta.curbPinRadiusMm, eta.model.activeHairspringLengthMm), 6);
+  });
+  it('a regulator that is held stays put when the stud moves, so the rate changes more', () => {
+    const w = new Watch(movements['eta2824-2']!, {}, 1);
+    w.moveStud(1);
+    expect(w.regulatorDeg).toBe(0);
+    expect(w.truth().rate).toBeGreaterThan(15);
+  });
   it('levers stop at the end of their range', () => {
     const w = watch();
     expect(w.moveRegulator(100)).toBe(nh35.model.leverRangeDeg);

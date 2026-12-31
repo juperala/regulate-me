@@ -8,7 +8,8 @@ import { Watch } from '../src/sim/watch';
 const spec = movements.nh35!;
 const seeds = Array.from({ length: 200 }, (_, i) => i + 1);
 
-describe.each(['beginner', 'enthusiast'] as const)('%s', (d) => {
+const everyGame = Object.values(movements).flatMap((m) => (['beginner', 'enthusiast'] as const).map((d) => [m.name, d, m] as const));
+describe.each(everyGame)('%s, %s', (_name, d, spec) => {
   it('reading exercise shows exactly the fault it claims', () => {
     for (const fault of FAULTS) for (const seed of seeds) {
       const s = faultyWatch(fault, d, seed, spec);
@@ -51,9 +52,9 @@ describe.each(['beginner', 'enthusiast'] as const)('%s', (d) => {
   });
   it('one coarse step can overshoot, one fine step cannot', () => {
     const w = new Watch(spec, {}, 1);
-    w.moveRegulator(0.1);
+    w.moveRegulator(0.1 * spec.fasterDirection);
     expect(w.truth().rate).toBeLessThan(TARGETS[d].rate);
-    w.moveRegulator(0.9);
+    w.moveRegulator(0.9 * spec.fasterDirection);
     expect(w.truth().rate).toBeGreaterThan(TARGETS[d].rate);
   });
 });

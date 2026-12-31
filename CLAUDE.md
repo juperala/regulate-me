@@ -1,8 +1,8 @@
 # Regulate Me!
 
-A browser game that teaches mechanical watch regulation. First movement: TMI/SII NH35A. Later: Miyota 8200 and 9000, ETA 2824-2, Sellita SW200-1 and SW300-1.
+A browser game that teaches mechanical watch regulation. Movements: TMI/SII NH35A and ETA 2824-2. Later: Sellita SW200-1 and SW300-1, Miyota 8200 and 9000.
 
-Status: levels 1-3 and a free bench are playable with a first 3D movement. See the status table in `docs/PLAN.md`. Read `docs/PLAN.md` before starting, then `docs/SIMULATION.md` and `docs/NH35.md` for the part you are working on. Ask the owner about anything in `docs/OPEN_QUESTIONS.md` that blocks the current milestone.
+Status: levels 1-3 and a free bench are playable with a first 3D movement. See the status table in `docs/PLAN.md`. Read `docs/PLAN.md` before starting, then `docs/SIMULATION.md`, `docs/NH35.md` and `docs/ETA2824.md` for the part you are working on. Ask the owner about anything in `docs/OPEN_QUESTIONS.md` that blocks the current milestone.
 
 ## Stack
 TypeScript (strict), Vite, three.js, Web Audio, Vitest, Playwright. No UI framework unless the owner asks for one.
@@ -19,7 +19,7 @@ TypeScript (strict), Vite, three.js, Web Audio, Vitest, Playwright. No UI framew
 ## Accuracy rules
 - The owner is a watch expert. Never invent a specification or present an assumption as fact.
 - Every value under `spec` needs a source. Tuning values belong under `model` and are assumptions.
-- Drawing coordinates come from `tools/extract_geometry.py`. Change the script, not the generated JSON.
+- Drawing coordinates come from `tools/extract_geometry.py` (NH35) and `tools/measure_2824_photo.py`. Change the script, not the generated JSON.
 
 ## Third-party material
 `reference/` holds manufacturer drawings and photos. It is git-ignored: use it to measure and compare, never ship it or anything traced from it as a game asset. Leave maker logos off the 3D model.

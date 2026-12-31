@@ -9,6 +9,8 @@ export interface MovementSpec {
   powerReserveHours: number;
   positions: readonly Position[];
   curbPinRadiusMm: number;
+  /** Which way the regulator makes the watch faster: 1 = counter-clockwise, -1 = clockwise. */
+  fasterDirection: 1 | -1;
   model: {
     activeHairspringLengthMm: number;
     regulatorFollowsStud: number;

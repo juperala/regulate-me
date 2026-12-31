@@ -52,10 +52,25 @@ const circular = (mm: number) => {
   return t;
 };
 
+/** Sunburst brushing: scratches running out from the centre of the part. */
+const sunburst = (mm: number) => {
+  const t = texture(1024, mm, (g, s, r) => {
+    g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 5200; i++) {
+      const v = Math.floor(r.range(60, 220)), a = r.range(0, Math.PI * 2), from = r.range(0.04, 0.62) * s, to = from + r.range(0.05, 0.3) * s;
+      g.strokeStyle = `rgba(${v},${v},${v},${r.range(0.1, 0.45)})`;
+      g.lineWidth = r.range(0.5, 1.7);
+      g.beginPath(); g.moveTo(s / 2 + Math.cos(a) * from, s / 2 + Math.sin(a) * from); g.lineTo(s / 2 + Math.cos(a) * to, s / 2 + Math.sin(a) * to); g.stroke();
+    }
+  });
+  t.offset.set(0.5, 0.5);
+  return t;
+};
+
 const metal = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial({ metalness: 1, ...o });
 
 export function createMaterials() {
-  const bridge = brushed(0.95), auto = brushed(-0.75), spin = circular(14), spinSmall = circular(7), fine = grain();
+  const bridge = brushed(0.95), auto = brushed(-0.75), spin = circular(14), spinSmall = circular(7), fine = grain(), rays = sunburst(27);
   return {
     bridge: metal({ color: 0xd2d1cc, roughness: 0.52, roughnessMap: bridge, bumpMap: bridge, bumpScale: 0.9, anisotropy: 0.55, anisotropyRotation: 0.95 }),
     autoBridge: metal({ color: 0xbab9b5, roughness: 0.55, roughnessMap: auto, bumpMap: auto, bumpScale: 0.9, anisotropy: 0.55, anisotropyRotation: -0.75 }),
@@ -65,6 +80,11 @@ export function createMaterials() {
     recess: metal({ color: 0x6d6b66, roughness: 0.6, bumpMap: fine, bumpScale: 0.3 }),
     wheel: metal({ color: 0xc6c6c4, roughness: 0.46, roughnessMap: spin, bumpMap: spin, bumpScale: 0.3 }),
     wheelSmall: metal({ color: 0xcdccc9, roughness: 0.44, roughnessMap: spinSmall, bumpMap: spinSmall, bumpScale: 0.25 }),
+    blasted: metal({ color: 0xa3a29f, roughness: 0.58, roughnessMap: fine, bumpMap: fine, bumpScale: 0.35 }),
+    sunburst: metal({ color: 0xa6a6a4, roughness: 0.55, roughnessMap: rays, bumpMap: rays, bumpScale: 0.7 }),
+    sunburstBright: metal({ color: 0xd2d2cf, roughness: 0.5, roughnessMap: rays, bumpMap: rays, bumpScale: 0.7 }),
+    blackPolish: metal({ color: 0xa2a3a6, roughness: 0.17 }),
+    gold: metal({ color: 0xe2ad55, roughness: 0.22 }),
     polished: metal({ color: 0xd8d8d6, roughness: 0.24 }),
     lever: metal({ color: 0xd9d8d3, roughness: 0.24 }),
     dark: metal({ color: 0x3a3a3c, roughness: 0.35 }),

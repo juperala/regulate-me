@@ -32,6 +32,9 @@ export const FAULTS = ['fast', 'slow', 'beatError', 'lowAmplitude', 'healthy'] a
 export type Fault = (typeof FAULTS)[number];
 export const READ_ROUNDS = 5;
 
+/** Degrees off centre that give the same beat error in ms on any movement; the figures below are for 21,600 vph. */
+const beatScale = (spec: MovementSpec) => spec.vph / 21600;
+
 export interface Setup { condition: Partial<WatchCondition>; liftAngle: number; seed: number }
 
 /** A watch for the reading exercise: exactly one fault, clear for beginners and subtler for enthusiasts. */
@@ -43,6 +46,7 @@ export function faultyWatch(fault: Fault, difficulty: Difficulty, seed: number, 
   if (fault === 'slow') c.rate = -rate;
   if (fault === 'beatError') c.restOffsetDeg = r.sign() * (easy ? r.range(5, 11) : r.range(2.6, 5));
   if (fault === 'lowAmplitude') c.dirt = easy ? r.range(0.8, 1) : r.range(0.6, 0.75);
+  c.restOffsetDeg! *= beatScale(spec);
   return { condition: c, liftAngle: spec.liftAngleDeg, seed };
 }
 
@@ -53,12 +57,14 @@ export function levelWatch(level: Exclude<LevelId, 'read' | 'levers'>, difficult
   if (!hard) {
     c.rate = r.sign() * r.range(14, 24);
     if (level !== 'rate') c.restOffsetDeg = r.sign() * r.range(2.2, 3.2);
+    c.restOffsetDeg! *= beatScale(spec);
     return { condition: c, liftAngle: spec.liftAngleDeg, seed };
   }
   // From the drawer: nearly unwound, and the instrument at its default setting. Low wind costs
   // some rate, so the ranges are shifted to keep both the displayed and the true rate in 20-40.
   c.rate = r.sign() > 0 ? r.range(29, 40) : -r.range(20, 31);
   if (level !== 'rate') c.restOffsetDeg = r.sign() * r.range(3, 4);
+  c.restOffsetDeg! *= beatScale(spec);
   c.wind = r.range(0.12, 0.3);
   if (level === 'bench') { c.magnetised = r.next() < 0.35; c.dirt = r.range(0, 0.25); }
   return { condition: c, liftAngle: 52, seed };

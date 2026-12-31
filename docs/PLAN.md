@@ -14,7 +14,10 @@ The first release covers the NH35 and levels 1-3 only.
 | 2 Timegrapher | Done; owner has not judged it yet |
 | 3 Regulating organ | Built; frame rate not measured on a real phone |
 | 4 Full NH35 and sound | First version; owner has not judged the likeness |
-| 5 Release | Start screen, levels, progress and deploy workflow exist; not released |
+| 5 Release | Playable on GitHub Pages |
+| ETA 2824-2 | First version; owner has not judged the likeness |
+
+What comes next is in `docs/BACKLOG.md`.
 
 ## Milestones
 

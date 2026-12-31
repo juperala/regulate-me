@@ -4,13 +4,14 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { buildEta2824 } from './eta2824';
 import { createStudio } from './materials';
 import type { MovementModel } from './model';
 import { buildNh35 } from './nh35';
 
 export type Lever = 'regulator' | 'stud';
 export type Shot = 'close' | 'whole' | 'home';
-const builders: Record<string, () => MovementModel> = { nh35: buildNh35 };
+const builders: Record<string, () => MovementModel> = { nh35: buildNh35, 'eta2824-2': buildEta2824 };
 
 /** Draws the movement and turns drags into lever movements. Holds no watch state of its own. */
 export class MovementView {
@@ -18,7 +19,9 @@ export class MovementView {
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(26, 1, 1, 400);
   private controls: OrbitControls;
-  private model: MovementModel;
+  private model!: MovementModel;
+  /** Parts that must not cast contact shade. */
+  private shadeless: THREE.Object3D[] = [];
   private light = new THREE.DirectionalLight(0xfff6ea, 1.5);
   private flight: { from: [THREE.Vector3, THREE.Vector3]; to: [THREE.Vector3, THREE.Vector3]; t: number } | null = null;
   private shot: Shot = 'close';
@@ -48,8 +51,7 @@ export class MovementView {
     this.scene.environmentIntensity = 0.95;
     this.scene.background = new THREE.Color(0x24463c);
 
-    this.model = builders[movement]!();
-    this.scene.add(this.model.root);
+    this.setMovement(movement);
     this.light.position.set(-13, 17, 34);
     this.light.castShadow = true;
     this.light.shadow.mapSize.setScalar(2048);
@@ -64,10 +66,9 @@ export class MovementView {
     const ao = new GTAOPass(this.scene, this.camera, 1, 1);
     ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.5, scale: 1.25, samples: 12 });
     ao.blendIntensity = 0.95;
-    const skip: THREE.Object3D[] = [];
-    this.model.root.traverse((o) => { if (o.userData.noContactShade) skip.push(o); });
     const shade = ao.render.bind(ao);
     ao.render = (...args: Parameters<typeof shade>) => {
+      const skip = this.shadeless;
       const was = skip.map((o) => o.visible);
       skip.forEach((o) => { o.visible = false; });
       shade(...args);
@@ -86,6 +87,24 @@ export class MovementView {
     this.resize();
   }
 
+  /** Replaces the movement on the bench. */
+  setMovement(id: string) {
+    const old = this.model as MovementModel | undefined;
+    const rotor = old?.rotor.visible ?? true;
+    if (old) {
+      this.scene.remove(old.root);
+      const materials = new Set<THREE.Material>();
+      old.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat()) materials.add(m); } });
+      for (const m of materials) { for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose(); m.dispose(); }
+    }
+    this.model = builders[id]!();
+    this.model.rotor.visible = rotor;
+    this.shadeless = [];
+    this.model.root.traverse((o) => { if (o.userData.noContactShade) this.shadeless.push(o); });
+    this.scene.add(this.model.root);
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
   private bench() {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const g = c.getContext('2d')!; const d = g.createImageData(256, 256);
@@ -98,11 +117,11 @@ export class MovementView {
   }
 
   private framing(shot: Shot): [THREE.Vector3, THREE.Vector3] {
-    const { x, y } = this.model.balance;
+    const { x, y } = this.model.focus;
     const aspect = this.camera.aspect;
     const fit = (w: number, h: number) => Math.max(h, w / aspect) / (2 * Math.tan((this.camera.fov / 2) * (Math.PI / 180)));
     if (shot === 'close') {
-      const target = new THREE.Vector3(x - 0.2, y - 0.1, 2), d = fit(12.5, 11.5);
+      const target = new THREE.Vector3(x, y, 2), d = fit(12.5, 11.5);
       return [new THREE.Vector3(target.x + d * 0.06, target.y - d * 0.34, 2 + d * 0.94), target];
     }
     if (shot === 'home') {

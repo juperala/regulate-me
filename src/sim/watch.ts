@@ -55,7 +55,7 @@ export class Watch {
   get magnetised() { return this.c.magnetised; }
 
   // --- commands -------------------------------------------------------------
-  /** Positive = counter-clockwise, away from the stud: shorter spring, faster watch. */
+  /** Positive = counter-clockwise. Away from the stud means a shorter spring and a faster watch. */
   moveRegulator(deg: number): number {
     const r = this.spec.model.leverRangeDeg;
     const moved = clamp(this.regulatorDeg + deg, -r, r) - this.regulatorDeg;
@@ -63,7 +63,7 @@ export class Watch {
     this.rest += moved * this.spec.model.restShiftPerRegulatorDeg;
     return moved;
   }
-  /** Positive = counter-clockwise. The regulator is dragged most of the way by friction. */
+  /** Positive = counter-clockwise. On some movements friction drags the regulator along. */
   moveStud(deg: number): number {
     const m = this.spec.model;
     const moved = clamp(this.studDeg + deg, -m.leverRangeDeg, m.leverRangeDeg) - this.studDeg;
@@ -89,7 +89,7 @@ export class Watch {
 
     // Only the distance between regulator and stud changes the active length.
     const gap = this.regulatorDeg - this.studDeg;
-    let rate = this.c.rate + gap * regulatorSensitivity(this.spec.curbPinRadiusMm, m.activeHairspringLengthMm);
+    let rate = this.c.rate + gap * this.spec.fasterDirection * regulatorSensitivity(this.spec.curbPinRadiusMm, m.activeHairspringLengthMm);
     rate += slack * m.lowWindRateSecPerDay;
     if (angle !== null) rate += m.poiseRateSecPerDay * Math.cos(rad(angle - m.poiseAngleDeg));
     if (this.c.magnetised) rate += m.magnetismRateSecPerDay;

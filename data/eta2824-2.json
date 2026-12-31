@@ -1,0 +1,35 @@
+{
+  "id": "eta2824-2",
+  "name": "ETA 2824-2",
+  "geometry": "eta2824-2.geometry.json",
+  "spec": {
+    "vph": { "value": 28800, "source": "ETA technical sheet (web search excerpt); document not opened" },
+    "jewels": { "value": 25, "source": "Engraved on the rotor in photos supplied by the owner" },
+    "powerReserveHours": { "value": 38, "source": "ETA technical sheet (web search excerpt), minimum; typical 42; document not opened" },
+    "liftAngleDeg": { "value": 50, "source": "ETA technical sheet (web search excerpt), typical; document not opened" },
+    "casingDiameterMm": { "value": 25.6, "source": "ETA technical sheet (web search excerpt); document not opened" },
+    "heightMm": { "value": 4.6, "source": "ETA technical sheet (web search excerpt); document not opened" }
+  },
+  "model": {
+    "_note": "ASSUMED values for a plausible feel. Not measurements. Tune against real timegrapher readings.",
+    "_testPositions": "Those Sellita states for the SW200-1 Elabore grade; ETA's own not confirmed.",
+    "testPositions": ["dialUp", "9up", "6up"],
+    "activeHairspringLengthMm": 100,
+    "_regulatorFollowsStud": "0: the fork is held by the adjustment screw, so the regulator is assumed to stay put.",
+    "regulatorFollowsStud": 0,
+    "restShiftPerStudDeg": 1,
+    "restShiftPerRegulatorDeg": 0.03,
+    "leverRangeDeg": 25,
+    "amplitudeFullWindDialUpDeg": 275,
+    "amplitudeVerticalLossDeg": 30,
+    "amplitudeLowWindFactor": 0.68,
+    "lowWindRateSecPerDay": -10,
+    "poiseRateSecPerDay": 5,
+    "poiseAngleDeg": 40,
+    "magnetismRateSecPerDay": 90,
+    "tickNoiseMs": 0.04,
+    "dirtAmplitudeLoss": 0.4,
+    "dirtNoiseMs": 0.25,
+    "magnetismNoiseMs": 0.35
+  }
+}

@@ -24,7 +24,7 @@ test('start screen: choices shape the game', async ({ page }) => {
   await page.goBack();
   await expect(page.locator('h1')).toHaveText('Regulate Me!');
   await expect(page.locator('#movement-nh35')).toBeChecked();
-  await expect(page.locator('#catalog input:disabled')).toHaveCount(11);
+  await expect(page.locator('#catalog input:disabled')).toHaveCount(10);
   await page.check('#who-enthusiast');
   await page.click('#start');
   await expect(page.locator('#task')).toContainText('Task 1 of 2');
@@ -103,6 +103,36 @@ test('task 1, then task 2, with the buttons', async ({ page }) => {
   await page.click('#pick-regulator');
   await correctRate();
   await expect(page.locator('#next-level')).toHaveText('Next: Free bench');
+});
+
+test('ETA 2824-2: own model, texts, direction and progress', async ({ page }) => {
+  await page.click('#menu');
+  await page.check('#movement-eta2824-2');
+  await expect(page.locator('#home .note')).toContainText('ETA 2824-2');
+  await page.click('#start');
+  await page.click('#tutorial-next');
+  await expect(page.locator('#task')).toContainText('fork');
+  await expect(page.locator('#cw span')).toHaveText('+ faster'); // the other way round from the NH35
+  await page.click('#cw'); await page.click('#cw');
+  await expect(page.locator('#task .met')).toBeVisible();
+  expect((await settle(page)).rate).toBeGreaterThan(25);
+  for (let i = 0; i < 3; i++) await page.click('#tutorial-next');
+  await expect(page.locator('#task')).toContainText('Task 1 of 2');
+  await page.waitForTimeout(1500);
+  const before = await reading(page);
+  // Drag the fork, right of the jewel, downwards: towards +
+  const box = (await page.locator('#scene').boundingBox())!;
+  const size = Math.min(box.width / 12.5, box.height / 11.5);
+  const x = box.x + box.width / 2 + 3.1 * size, y = box.y + box.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down();
+  await page.mouse.move(x, y + 40, { steps: 5 }); await page.mouse.up();
+  expect((await settle(page)).rate).toBeGreaterThan(before.rate + 15);
+  await page.reload();
+  await page.click('#menu');
+  await expect(page.locator('#movement-eta2824-2')).toBeChecked();
+  await expect(page.locator('#start')).toHaveText('Continue: Correct the rate');
+  await page.check('#movement-nh35');
+  await expect(page.locator('#start')).toHaveText('Start'); // progress is kept per movement
 });
 
 test('dragging the regulator tip changes the rate; Finnish works', async ({ page }) => {

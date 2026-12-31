@@ -22,12 +22,13 @@ const saved: Saved = { chosenLanguage: null, movement: defaultMovement, difficul
 try { Object.assign(saved, JSON.parse(localStorage.getItem('watch-regulation') ?? '{}')); } catch { /* private window */ }
 // Saved by the first version, when this choice was called hobbyist
 if ((saved.difficulty as string) === 'hobbyist') saved.difficulty = 'enthusiast';
-saved.passed = saved.passed.map((k) => k.replace('hobbyist:', 'enthusiast:'));
+saved.passed = saved.passed.map((k) => k.replace('hobbyist:', 'enthusiast:'))
+  .map((k) => (k.includes('/') ? k : `nh35/${k}`)); // from when there was only one movement
 let language = pickLanguage(saved.chosenLanguage, navigator.language);
 if (!(saved.difficulty in TARGETS)) saved.difficulty = 'beginner';
 if (!LEVELS.includes(saved.level)) saved.level = 'levers';
 if (!movements[saved.movement]) saved.movement = defaultMovement;
-const spec = movements[saved.movement]!;
+let spec = movements[saved.movement]!;
 const save = () => { try { localStorage.setItem('watch-regulation', JSON.stringify(saved)); } catch { /* private window */ } };
 
 // --- state -------------------------------------------------------------------
@@ -82,7 +83,7 @@ function route() {
   start(saved.level);
   scrollTo(0, 0);
 }
-const passKey = (l: LevelId) => `${saved.difficulty}:${l}`;
+const passKey = (l: LevelId) => `${spec.id}/${saved.difficulty}:${l}`;
 const isPassed = (l: LevelId) => saved.passed.includes(passKey(l));
 const next = () => following(saved.level, saved.difficulty, isPassed);
 /** Leaves the start screen for a level. */
@@ -142,9 +143,10 @@ function giveHint(): string {
 function pick(l: Lever) {
   lever = l; view?.select(home || saved.level === 'read' ? null : saved.level === 'levers' ? tutorialLever() : l);
   for (const k of ['regulator', 'stud'] as const) $(`pick-${k}`).setAttribute('aria-pressed', String(k === l));
-  const reg = l === 'regulator', easy = saved.difficulty === 'beginner';
-  $('ccw').querySelector('span')!.textContent = reg ? (easy ? t().faster : t().plus) : t().right;
-  $('cw').querySelector('span')!.textContent = reg ? (easy ? t().slower : t().minus) : t().left;
+  const easy = saved.difficulty === 'beginner', faster = easy ? t().faster : t().plus, slower = easy ? t().slower : t().minus;
+  const [ccw, cw] = l === 'stud' ? [t().right, t().left] : spec.fasterDirection > 0 ? [faster, slower] : [slower, faster];
+  $('ccw').querySelector('span')!.textContent = ccw;
+  $('cw').querySelector('span')!.textContent = cw;
 }
 function turn(l: Lever, deg: number) {
   if (result?.outcome === 'pass') return;
@@ -158,11 +160,13 @@ const drag = (l: Lever, px: number) => turn(l, px * (fine ? 0.015 : 0.06));
 
 // --- page --------------------------------------------------------------------
 const button = (id: string, label: string, cls = '', attrs = '') => `<button id="${id}" class="${cls}" ${attrs}>${label}</button>`;
+/** Wording for this movement where it differs from the general text. */
+const own = () => (t().own as Record<string, Partial<Messages['own'][keyof Messages['own']]>>)[spec.id] ?? {};
 function taskHtml(): string {
   const m = t(), l = saved.level;
   if (l === 'levers') {
     const s = m.tutorial.steps[tutorial.step]!, n = m.tutorial.steps.length, end = tutorial.step === n - 1;
-    return `<p class="small">${fill(m.tutorial.stepOf, { n: tutorial.step + 1, m: n })}</p><h2>${s.title}</h2><p>${fill(s.text, { n: num(spec.vph / 3600) })}</p>
+    return `<p class="small">${fill(m.tutorial.stepOf, { n: tutorial.step + 1, m: n })}</p><h2>${s.title}</h2><p>${fill((tutorialLever() === 'regulator' && own().regulatorText) || s.text, { n: num(spec.vph / 3600) })}</p>
       ${s.task ? `<ul class="goals live"><li class="${tutorial.tried ? 'met' : ''}">${s.task}</li></ul>` : ''}
       <div class="row">${tutorial.step ? button('tutorial-back', m.tutorial.back) : ''}${button('tutorial-next', end ? m.tutorial.finish : m.tutorial.next, 'main')}</div>`;
   }
@@ -202,16 +206,17 @@ function paint() {
   const m = t();
   document.documentElement.lang = language;
   document.title = m.title;
-  document.querySelectorAll<HTMLElement>('[data-t]').forEach((e) => { e.textContent = look(e.dataset.t!); });
+  document.querySelectorAll<HTMLElement>('[data-t]').forEach((e) => { e.textContent = fill(look(e.dataset.t!), { m: spec.name }); });
+  $('drag-hint').textContent = own().dragHint ?? m.dragHint;
   document.querySelectorAll<HTMLElement>('[data-label]').forEach((e) => { e.setAttribute('aria-label', look(e.dataset.label!)); });
   $('practice').innerHTML = `<b>${m.home.practice}</b>${PRACTICE.map((l) => button(`practice-${l}`, m.levels[l])).join('')}`;
   document.body.classList.toggle('easy', saved.difficulty === 'beginner');
   $<HTMLInputElement>(`who-${saved.difficulty}`).checked = true;
-  const soon = catalog.filter((g) => !g.movements.some((x) => movements[x.id ?? '']));
+  const soon = catalog.map((g) => ({ ...g, movements: g.movements.filter((x) => !movements[x.id ?? '']) })).filter((g) => g.movements.length);
   $('catalog').innerHTML = catalog.flatMap((g) => g.movements.filter((x) => movements[x.id ?? '']).map((x) =>
     `<label><input type="radio" name="movement" id="movement-${x.id}" value="${x.id}" ${x.id === saved.movement ? 'checked' : ''}><span><b>${x.name}</b><small>${g.maker}</small></span></label>`)).join('')
     + `<div class="soon"><p>${m.home.soon}</p>${soon.map((g) => `<div role="group" aria-label="${g.maker}"><b>${g.maker}</b>${g.movements.map((x) => `<label><input type="radio" name="movement" disabled><span>${x.name}</span></label>`).join('')}</div>`).join('')}</div>`;
-  const begun = saved.passed.some((k) => k.startsWith(`${saved.difficulty}:`));
+  const begun = saved.passed.some((k) => k.startsWith(`${spec.id}/${saved.difficulty}:`));
   $('start').textContent = begun ? fill(m.home.resume, { l: m.levels[resumeAt(saved.difficulty, isPassed)] }) : m.home.start;
   $('step').textContent = fine ? m.fine : m.coarse;
   $('shot').textContent = shot === 'close' ? m.shot.whole : m.shot.close;
@@ -272,8 +277,7 @@ document.addEventListener('change', (e) => {
   const s = e.target as HTMLSelectElement;
   if (s.id === 'language') { saved.chosenLanguage = language = s.value; hint = ''; save(); paint(); }
   if (s.name === 'difficulty') { saved.difficulty = s.value as Difficulty; save(); start(saved.level); }
-  // One movement so far. With a second one, this has to rebuild the watch and its 3D model.
-  if (s.name === 'movement') { saved.movement = s.value; save(); }
+  if (s.name === 'movement') { saved.movement = s.value; spec = movements[s.value]!; save(); view?.setMovement(spec.id); start(saved.level); }
   if (s.id === 'position') { watch.setPosition(s.value as Position); changed(); }
 });
 document.addEventListener('keydown', (e) => {
@@ -318,7 +322,10 @@ function frame(now: number) {
   view?.render({ balance: angle, blur: slowed ? 0 : angle - before, regulator: watch.regulatorDeg, stud: watch.studDeg }, real);
   if (teaching && view) for (const k of ['regulator', 'stud'] as const) {
     const at = view.tip(k);
-    $(`tag-${k}`).style.transform = `translate(${at.x}px,${at.y}px)`;
+    // Beside the lever; under it where a narrow phone leaves no room, so that it never covers the part
+    const tag = $(`tag-${k}`), w = tag.offsetWidth, beside = k === 'stud' ? at.x - 24 - w : at.x + 24;
+    const x = Math.max(8, Math.min($('stage').clientWidth - w - 8, beside));
+    tag.style.transform = `translate(${x}px,${at.y + (Math.abs(x - beside) > 4 ? 26 : -13)}px)`;
   }
 }
 addEventListener('hashchange', route);
